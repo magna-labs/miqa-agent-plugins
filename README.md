@@ -59,6 +59,8 @@ run `/reload-plugins`) — there's no hot-reload.
     asking about the doubtful pairs.
   - `tabular-deep-dive` — profiles one table file's real values, asks what the
     values cannot tell, then drafts and proves checks for it.
+  - `check-edit` — quick changes to checks open in the Output Explorer editor,
+    run unsaved and handed back to apply.
   - `assertion-translator` — translates Python analysis scripts or
     natural-language requirements into validated Miqa Output Explorer
     assertions and a coverage report.

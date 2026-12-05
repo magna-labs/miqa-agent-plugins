@@ -1,6 +1,6 @@
 ---
 name: test-block-edit
-description: Use when the user wants to add, change or remove checks on an EXISTING Miqa Test Block (e.g. "add a check to this test block", "make SNP F1 fail if it moves more than 1%", "tighten these thresholds on TB 382") via a connected Miqa MCP server. Fetches the block's current assertions, drafts the change as a merge (never a bare replace), validates it ad hoc, shows a diff, and only writes after explicit approval. Not for drafting assertions from scratch (use assertion-translator) or reviewing past versions (use test-block-history).
+description: Use when the user wants to change what a SAVED Miqa Test Block checks and have it written back (e.g. "add a check to this test block", "make SNP F1 fail if it moves more than 1%", "tighten these thresholds on TB 382") via a connected Miqa MCP server. Fetches the block's current assertions, drafts the change as a merge (never a bare replace), validates it ad hoc, shows a diff, and only writes after explicit approval. Not for unsaved checks open in the Output Explorer editor (use check-edit), drafting assertions from scratch (use assertion-translator) or reviewing past versions (use test-block-history).
 metadata:
   version: 0.1.0
 ---
