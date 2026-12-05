@@ -54,6 +54,11 @@ run `/reload-plugins`) — there's no hot-reload.
     vs. stale baseline vs. still-running). Triggered by things like "what's
     going on with my active test triggers" or "why are my miqa triggers
     failing" — or invoke it directly with `/miqa:active-triggers`.
+  - `extend-checks` — from one or two example checks to checks for everything
+    else like them, pairing differently named fields by their real values and
+    asking about the doubtful pairs.
+  - `tabular-deep-dive` — profiles one table file's real values, asks what the
+    values cannot tell, then drafts and proves checks for it.
   - `assertion-translator` — translates Python analysis scripts or
     natural-language requirements into validated Miqa Output Explorer
     assertions and a coverage report.
