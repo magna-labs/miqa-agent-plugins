@@ -122,6 +122,10 @@ check itself.
 
 ## Translation rules
 
+A VCF is a tabular file, even when `inspect_execution_outputs` lists no tabular files. Test its
+contents with tabular check types configured for VCF (`filetype: "vcf"`), and never report that
+content checks were skipped for lack of tabular files while a VCF is present.
+
 Create one check per question that a reviewer asks about the outputs. Combine helper functions,
 loops, and column operations when they answer one question.
 
@@ -213,6 +217,17 @@ only makes the check findable via `api_get_test_blocks_by_external_id`/
 `api_list_test_block_external_ids` later, and is trivial to change. Ask only when the source names
 more than one ticket and it is unclear which key applies to which check, or the request itself
 says not to tag.
+
+### Suggested checks
+
+This applies when the user asks to suggest or generate checks without giving a script or stated
+requirements. It replaces the report-only default above for those suggestions.
+
+- Set every suggested check to fail the run, and do not ask which ones should. Never invent a
+  column, match key or threshold; leave out a check that needs a threshold nobody gave.
+- Include comparison checks. Use the baseline the request or page names, even if the two
+  executions' datasets differ. With none named, compare the execution with itself, and say that a
+  self-comparison shows the check runs, not that nothing changed.
 
 ## Coverage report
 
