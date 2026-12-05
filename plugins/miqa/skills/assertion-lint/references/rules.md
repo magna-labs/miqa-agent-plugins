@@ -90,6 +90,14 @@ The comparison used by `file_counts` and the eval types raises an error for any 
 **S8. Chart requested with nothing to draw (likely mistake).**
 Detect: `visualization: "chart"` and no `chart_config` or `aggregate_chart_config`. Basis: Seen.
 
+**S9. A setting inside `_variables` (error).**
+Detect: a key of a `_variables` object, at the top or on a check, that is one of the check settings in the seed list
+beginning with an underscore, such as `_skip_ds_names`, `_ds_ids`, `_run_if`, `_error_mode` or `_precompute`
+(`_variables` and `_extends` included). Effect: it is only a variable there, so it does nothing: a skip list skips
+nothing, and the check still runs on those samples. Fix: move it onto the check, or into a bundle the check pulls in
+with `_extends`. A key inside such a bundle's object is correct and is not flagged. Moving it changes which samples are
+evaluated, so say so. Basis: Code, run through the variable resolver.
+
 ## P. Pass and fail
 
 For each check, work out in words when it fails. Then compare with `name` and `expected_result`.
