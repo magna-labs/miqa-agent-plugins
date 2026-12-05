@@ -1,0 +1,56 @@
+# Live progress page
+
+A private page that fills in while quick mode works, so the user can watch and open objects as they appear. Only when
+the user chose it in the confirmation. If publishing it or writing its data fails, say so in one line and carry on: the
+page never stops or delays the test.
+
+## Start it
+
+Before the first write:
+
+1. Publish `live-template.html` from this skill's folder, unchanged, as a new private artifact (icon `activity`).
+2. Declare its capabilities as `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}}`.
+3. Write the first state to the document `run/state`.
+4. Give the user the link on its own line, and copy it to the clipboard where available.
+
+Tool names for publishing, declaring and writing differ between Claude clients; use the ones offered.
+
+## The state
+
+One document. Create it with a set, then merge changes into it, passing the version returned by the last write.
+
+```
+{"title": "<test name>", "breadcrumb": "<pipeline name> / New test",
+ "started_at": "<ISO 8601 UTC, read from the clock>", "finished_at": "<same, at the end>",
+ "status": "running|passed|warning|failed|stopped", "summary": "",
+ "columns": ["<baseline version>", "<test version>", "Check"], "samples": ["<sample>"],
+ "locations": {"<sample>": {"0": "s3://bucket/folder", "1": "s3://bucket/folder"}},
+ "steps": {"0": {"name": "Create versions", "state": "waiting|running|done|failed", "detail": "",
+                 "links": [{"label": "", "href": "https://..."}]}},
+ "cells": {"<sample>": {"0": {"state": "done", "text": "Done", "link": {"label": "", "href": "https://..."}}}},
+ "log": {"1": "Created version ..."}}
+```
+
+- With one version, `columns` is that version and `Check`, and cell keys are `0` and `1`.
+- `steps`, `log` and each sample's cells are maps keyed by number as text, so a merge touches only what changed.
+- Cell keys are column indexes. `tone` (`warning`, `failed`) on a cell overrides its colour.
+- `steps` leave out anything the plan does not do. Usual names: `Create datasets`, `Create versions`,
+  `Create executions`, `Create dataset group`, `Create test block and chain`, `Run checks`.
+- Put every `locations` entry in the first state, so folders can be checked before executions are created. Use the
+  scheme of the bucket's provider (`s3://` or `gs://`).
+- Links must be full `https` URLs the server returned, or built from its web origin. Offline versions are at
+  `/workflow_version/<id>`.
+
+## Keep it up to date
+
+Update when a step starts and ends, and every few executions, one write at a time. Do not write just to say you are
+still waiting; the page shows how long ago it last changed.
+
+## Finish it
+
+Set each sample's `Check` cell from what the server reported, then `status`, `summary` and `finished_at`. If the server
+reports a result only for the run as a whole, say that in `summary`. If results are still pending, leave `status` as
+`running` and say so in `summary`. If you stop early, mark the current step `failed` and set `status` to `stopped` with
+the server's message.
+
+Report only what the server reported. Never put file contents or dataset metadata on the page.
