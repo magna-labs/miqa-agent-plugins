@@ -5,35 +5,19 @@
   Status classes: use "ok" (check passed), "bad" (failed or errored) or "wait" (pending) on .outcome, and on each
   .pill. Use plain words the server returned.
 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 /* Layout: header band, outcome card, link buttons, what was created, samples, check card, assumptions. */
 :root {
-  --bg: #f4f6f9; --surface: #ffffff; --fg: #18202c; --muted: #596579; --line: #dce1e9;
-  --accent: #0f5bd8; --accent-fg: #ffffff;
-  --ok-bg: #dcf2e4; --ok-fg: #14603a; --ok-edge: #2f9c63;
-  --bad-bg: #fbe0e0; --bad-fg: #8f1d1d; --bad-edge: #d04a4a;
-  --wait-bg: #fff1cc; --wait-fg: #7a5200; --wait-edge: #d9a21b;
-  --band: #14233b; --band-fg: #eef3fb;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #F3F6F9; --surface: #FFFFFF; --fg: #181C32; --muted: #6B7089; --line: #E4E8EF;
+  --accent: #1A6FD0; --accent-fg: #FFFFFF;
+  --ok-bg: #E2F8F7; --ok-fg: #0A857F; --ok-edge: #0BB7AF;
+  --bad-bg: #FFE9EB; --bad-fg: #C9293B; --bad-edge: #F64E60;
+  --wait-bg: #FFF4DE; --wait-fg: #8A5C00; --wait-edge: #FFA800;
+  --band: #F3F6F9; --band-fg: #181C32;
+  --font-body: "Poppins", Helvetica, Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f131a; --surface: #181e28; --fg: #e8edf5; --muted: #98a4b8; --line: #28303e;
-    --accent: #7fb0ff; --accent-fg: #0b1220;
-    --ok-bg: #12301f; --ok-fg: #8fdcae; --ok-edge: #2f9c63;
-    --bad-bg: #3a1717; --bad-fg: #f1a3a3; --bad-edge: #d04a4a;
-    --wait-bg: #382d10; --wait-fg: #f2cd73; --wait-edge: #d9a21b;
-    --band: #0a1220; --band-fg: #eef3fb; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f131a; --surface: #181e28; --fg: #e8edf5; --muted: #98a4b8; --line: #28303e;
-  --accent: #7fb0ff; --accent-fg: #0b1220;
-  --ok-bg: #12301f; --ok-fg: #8fdcae; --ok-edge: #2f9c63;
-  --bad-bg: #3a1717; --bad-fg: #f1a3a3; --bad-edge: #d04a4a;
-  --wait-bg: #382d10; --wait-fg: #f2cd73; --wait-edge: #d9a21b;
-  --band: #0a1220; --band-fg: #eef3fb; color-scheme: dark;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; margin: 0; }
@@ -71,9 +55,19 @@ details summary { cursor: pointer; font-weight: 600; }
 details ul { margin: 10px 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; }
 a { color: var(--accent); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: opacity 0.15s; } .btn:hover { opacity: 0.85; } }
+/* Miqa look: brand bar on a light page */
+.band { padding-block: 20px 0; }
+main .inner { margin-top: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 14px !important; border-bottom: 1px solid var(--line); }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.brand b { font-size: 17px; font-weight: 700; }
+.brand span { color: var(--muted); font-size: 12px; border-left: 1px solid var(--line); padding-left: 10px; }
+.card { border-radius: 10px; }
+footer { border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 12px; }
 </style>
 
 <div class="band"><div class="inner">
+  <div class="brand"><svg viewBox="70 30 880 880" aria-hidden="true"><defs><linearGradient id="miqa-g" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="930" y2="0"><stop offset="0" stop-color="#00ff90"/><stop offset="1" stop-color="#00a2ff"/></linearGradient></defs><path fill="none" stroke="url(#miqa-g)" stroke-width="52" d="M124 764L320 376L800 474L899 772L802 862H222ZM320 376L512 670L899 772M512 670L222 862M317 48V202M123 145L220 242M511 145L414 242"/></svg><b>Miqa</b><span>Offline run report</span></div>
   <p class="eyebrow">{{PIPELINE_NAME}} &middot; pipeline {{PIPELINE_ID}}</p>
   <h1>{{TEST_NAME}}</h1>
   <p class="meta">Version {{VERSION_NAME}} &middot; {{SAMPLE_COUNT}} samples &middot; {{DATE}}</p>
@@ -143,5 +137,7 @@ a { color: var(--accent); overflow-wrap: anywhere; }
     <h2>Next</h2>
     <p style="margin:0">The only check so far is that outputs are not empty. Ask Claude to build assertions around your actual data.</p>
   </section>
+
+  <footer>Generated from Miqa data</footer>
 
 </div></main>
