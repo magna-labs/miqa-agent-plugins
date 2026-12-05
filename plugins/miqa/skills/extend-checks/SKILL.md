@@ -3,7 +3,7 @@ name: extend-checks
 description: Use when the user has one or a few Miqa checks and wants the same comparison for everything else like them, especially where a baseline and a test output name the same quantity differently, e.g. "do this for the rest of these metrics", "pattern this out", "match up the fields in these two outputs and test them", "do the same for the other sample types". Reads real values from both sides, matches by name and value with stated evidence, asks about the doubtful ones, writes the checks from the example's shared definitions, runs them unsaved and reports coverage. Saves nothing without a yes.
 metadata:
   summary: Turn one or two example checks into checks for everything else like them.
-  version: 0.1.0
+  version: 0.1.1
 ---
 
 # Extend checks
@@ -12,6 +12,12 @@ From a few example checks to all their siblings. The hard part is the pairing, n
 
 Write checks by following `miqa:assertion-translator` (vocabulary, docs, validation). This skill adds how to find and
 prove the pairs.
+
+## Stay live
+
+Before each read or run, say in one short line what you are about to do and with what: which objects or fields you are
+reading, or how many checks you are running and on which samples. After it returns, one line on what it showed. Do not
+recap earlier lines.
 
 ## 1. Learn the pattern from the examples
 
