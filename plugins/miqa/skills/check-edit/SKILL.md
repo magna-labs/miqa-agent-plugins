@@ -46,6 +46,27 @@ A small change should take one run, not a research pass. Nothing here saves to a
 - Show the values with `detail_display_stat`, for example
   `{"Baseline": "B", "Test": "A", "% difference": "A.percent_difference_from(B)"}`.
 
+## Other common edits
+
+| Wanted | Change |
+|---|---|
+| warn instead of fail | `"failtype": "warn"` on the check |
+| fail only on a drop beyond 1% | `"stat": "A.percent_difference_from(B) >= -1"` (turn the sign round for a rise) |
+| leave out some samples | `"_skip_ds_names": ["..."]` on the check itself. Inside `_variables` it has **no effect** |
+| run only for some samples | `"_run_if"`, an expression per sample; the sample is skipped when it is false |
+| let a few samples fail | `"pass_aggregate_check": {"type": "count_failed", "relationship": "gt", "threshold": 5}` fails the check when more than 5 fail. Add `"aggregate_check_only": true`, or one failing sample still fails it |
+| missing values | both NaN counts as equal, one NaN fails. For a null, `A.equal_within(B, 5, null_ok=True)` fails without an error; `null_as_zero=True` treats it as 0 |
+| show a table | `"visualization": "table"` with `"table_config": [{"title": "...", "table_values": "<rows expression>"}]` |
+| show a chart | `"visualization": "chart"` with `"chart_config": [{"title": "...", "chart_type": "scatter", "chart_values": "<expression>", "settings": {"xaxis": "...", "yaxis": "..."}}]` |
+
+- `visualization` on its own shows nothing: it needs the matching config.
+- `table_config` and `chart_config` are per sample. Across all samples use `aggregate_table_config` or
+  `aggregate_chart_config`, which read from `named_aggregate_stats`.
+- For what goes in `table_values` or `chart_values`, and which chart types exist, look up the docs or the vocabulary.
+- **The same change on many checks:** list the checks it will touch before changing them.
+- **Comparing with a different baseline** (`versions`): an on-demand run replaces it with the page's baseline, so say
+  it could not be verified here.
+
 ## Saving
 
 Applying to the editor is not saving. If the user wants the change in a Test Block, hand over to `test-block-edit`.
