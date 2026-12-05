@@ -54,7 +54,8 @@ its numbers, so when a comparison changes, update this with it.
 - A single expression also works: `"detail_display_stat": "A"`.
 - Show what the `stat` compares: the percent difference for a percent tolerance, the absolute one for an absolute
   tolerance.
-- Very small values can show as `0.0`. Scale them and say so in the label: `{"Baseline (x1e-6)": "B * 1000000"}`.
+- Very small values normally show in scientific notation. Only where they show as `0.0`, scale them and say so in the
+  label: `{"Baseline (x1e-6)": "B * 1000000"}`.
 - Run the check after changing it: an expression that errors here stops the check from reporting.
 
 ## Other common edits
