@@ -43,8 +43,19 @@ A small change should take one run, not a research pass. Nothing here saves to a
 - `within_percent_of` is relative to the value in the brackets, so put the reference (usually the baseline) there. If
   that value is 0, only 0 passes.
 - With a `stat` that is true or false, leave out `relationship` and `static`.
-- Show the values with `detail_display_stat`, for example
+
+## Showing values: `detail_display_stat`
+
+What the report shows beside the result. It never changes pass or fail. A check that only says true or false hides
+its numbers, so when a comparison changes, update this with it.
+
+- Labelled values, one expression each:
   `{"Baseline": "B", "Test": "A", "% difference": "A.percent_difference_from(B)"}`.
+- A single expression also works: `"detail_display_stat": "A"`.
+- Show what the `stat` compares: the percent difference for a percent tolerance, the absolute one for an absolute
+  tolerance.
+- Very small values can show as `0.0`. Scale them and say so in the label: `{"Baseline (x1e-6)": "B * 1000000"}`.
+- Run the check after changing it: an expression that errors here stops the check from reporting.
 
 ## Other common edits
 
