@@ -7,7 +7,7 @@
   with `active-triggers`), so every Miqa report reads as one family. If those tokens ever change, bring
   the change here too.
 
-  The page is self-contained: no scripts, no images, and no stylesheets other than the Google Fonts
+  The page is self-contained: no scripts, no image files (the logo is inline SVG), and no stylesheets other than the Google Fonts
   link, so it also runs in the Miqa web chat's report sandbox.
 
   Content rules:
@@ -25,56 +25,23 @@
       `chip running` for a check that only reports (no gate). Never colour a 0 as critical.
 -->
 <title>{{BLOCK_NAME_OR_"Assertions"}} Explained</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
   :root {
-    --paper: #F5F4EF;
+    --paper: #F3F6F9;
     --surface: #FFFFFF;
-    --ink: #171F1C;
-    --muted: #5B655F;
-    --line: #DAD8D0;
-    --accent: #2B6E63;
-    --accent-soft: #E4EEEC;
-    --success: #3C8F5C;
-    --success-soft: #E3F1E7;
-    --warning: #B8842B;
-    --warning-soft: #F5EBD8;
-    --critical: #C1473A;
-    --critical-soft: #F8E4E1;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper: #101613;
-      --surface: #172420;
-      --ink: #E9EDE9;
-      --muted: #93A19B;
-      --line: #263430;
-      --accent: #6FC2B0;
-      --accent-soft: #1D3A34;
-      --success: #5FBE84;
-      --success-soft: #1B3324;
-      --warning: #E0A94D;
-      --warning-soft: #3A2E17;
-      --critical: #E37567;
-      --critical-soft: #3B2320;
-    }
-  }
-
-  :root[data-theme="dark"] {
-    --paper: #101613;
-    --surface: #172420;
-    --ink: #E9EDE9;
-    --muted: #93A19B;
-    --line: #263430;
-    --accent: #6FC2B0;
-    --accent-soft: #1D3A34;
-    --success: #5FBE84;
-    --success-soft: #1B3324;
-    --warning: #E0A94D;
-    --warning-soft: #3A2E17;
-    --critical: #E37567;
-    --critical-soft: #3B2320;
+    --ink: #181C32;
+    --muted: #6B7089;
+    --line: #E4E8EF;
+    --accent: #1A6FD0;
+    --accent-soft: #E1F0FF;
+    --success: #0A857F;
+    --success-soft: #E2F8F7;
+    --warning: #8A5C00;
+    --warning-soft: #FFF4DE;
+    --critical: #C9293B;
+    --critical-soft: #FFE9EB;
+    color-scheme: light;
   }
 
   * { box-sizing: border-box; }
@@ -82,7 +49,7 @@
   body {
     background: var(--paper);
     color: var(--ink);
-    font-family: "Source Serif 4", Georgia, serif;
+    font-family: "Poppins", Helvetica, Arial, sans-serif;
     font-size: 16px;
     line-height: 1.55;
     padding: 3rem 1.5rem 5rem;
@@ -124,7 +91,7 @@
   }
 
   h1 {
-    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Poppins", Helvetica, Arial, sans-serif;
     font-weight: 700;
     font-size: clamp(1.9rem, 4.2vw, 2.6rem);
     line-height: 1.1;
@@ -173,7 +140,7 @@
   }
 
   .tile .n {
-    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Poppins", Helvetica, Arial, sans-serif;
     font-weight: 700;
     font-size: 2.2rem;
     line-height: 1;
@@ -208,7 +175,7 @@
   }
 
   h2 {
-    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Poppins", Helvetica, Arial, sans-serif;
     font-weight: 700;
     font-size: 1.5rem;
     letter-spacing: 0.01em;
@@ -297,7 +264,7 @@
   }
 
   .case h3 {
-    font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Poppins", Helvetica, Arial, sans-serif;
     font-size: 1.2rem;
     font-weight: 700;
     margin: 0 0 0.9rem;
@@ -336,11 +303,29 @@
     .tiles { grid-template-columns: 1fr; }
     footer { flex-direction: column; }
   }
+
+  /* Miqa look: brand bar, white cards, light only */
+  body { font-size: 14px; padding-top: 1.5rem; }
+  .brand { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .brand svg { width: 28px; height: 28px; flex: none; }
+  .brand b { font-size: 17px; font-weight: 700; }
+  .brand span { color: var(--muted); font-size: 12px; border-left: 1px solid var(--line); padding-left: 10px; }
+  .masthead { border-bottom: 0; padding-bottom: 0; margin-bottom: 1.25rem; }
+  h1 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin-bottom: 0.5rem; }
+  h2 { font-size: 1rem; }
+  section { margin-bottom: 1.75rem; }
+  .tiles { gap: 14px; background: none; border: 0; margin-bottom: 1.5rem; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; }
+  .tile .n { font-size: 1.7rem; }
+  .table-wrap { background: var(--surface); border-radius: 10px; }
+  thead th { background: var(--surface); }
+  .case, .proof { border-radius: 10px; }
+  .chip { border-radius: 6px; }
 </style>
 <main>
 
   <div class="masthead">
-    <p class="eyebrow">Miqa &middot; Test Block Explained</p>
+    <div class="brand"><svg viewBox="70 30 880 880" aria-hidden="true"><defs><linearGradient id="miqa-g" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="930" y2="0"><stop offset="0" stop-color="#00ff90"/><stop offset="1" stop-color="#00a2ff"/></linearGradient></defs><path fill="none" stroke="url(#miqa-g)" stroke-width="52" d="M124 764L320 376L800 474L899 772L802 862H222ZM320 376L512 670L899 772M512 670L222 862M317 48V202M123 145L220 242M511 145L414 242"/></svg><b>Miqa</b><span>Test Block Explained</span></div>
     <h1>{{BLOCK_NAME_OR_"Assertions"}}<span class="tag">{{VERSION_LABEL, omit when not a resolved Test Block}}</span></h1>
     <div class="meta-strip">
       <span><strong>Checks</strong> {{CHECK_COUNT}}</span>
@@ -421,6 +406,7 @@
   </section>
 
   <footer>
+    <span>Generated from Miqa data</span>
     <span>{{SOURCE: "Test Block NAME, version V" or "Pasted assertions"}}</span>
     <span>Explained {{DATE}}</span>
   </footer>
