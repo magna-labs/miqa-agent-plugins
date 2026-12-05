@@ -3,7 +3,7 @@ name: offline-runs-to-test
 description: Use when the user has results from runs that happened outside Miqa and wants them in Miqa, e.g. "I have outputs for these samples in a bucket", "bring these offline runs into Miqa", "set up executions for these samples", "start from these output folders and make a test", "quick offline test", "just make a test from these output folders", "compare these two versions of the same samples", "offline runs from this spreadsheet/csv/json/yaml" (via a connected Miqa MCP server). Takes samples with where each sample's outputs live, for one version or for a baseline and a test version, as a paste, a csv/excel/json/yaml file, parent folders to discover samples in, or an existing dataset group. Creates an offline version (or two) and one execution per sample, and can go on to create missing datasets, a dataset group, and a test block, chain and linked chain run. Has two modes. Quick mode asks only for version and test names, lists its assumptions, asks ONE confirmation, creates everything end to end, narrates as it goes, copies the chain link, rechecks the results and publishes a private report page; its checks are one basic "outputs have at least 1 file" check, checks suggested from the real files, or checks translated from the user's requirements, and anything beyond the basic check is run on real pairs and controls before it is saved. Step-by-step mode asks for approval at each stage and covers hand-chosen dataset metadata, executions only, and copying an existing block. Writes only after confirmation.
 metadata:
   summary: From samples and output locations to executions, a group and a chain run with checks, in a quick one-confirmation mode or step by step.
-  version: 0.3.1
+  version: 0.4.0
 ---
 
 # Offline Runs to Test
@@ -153,6 +153,9 @@ Print the single plan as text, then ask once with AskUserQuestion. No second con
    seeing real results), *Suggest some for me* (you propose checks from the real files), *I'll give requirements* (they
    paste a list and you translate it). Skip this question if the user already said.
 3. Only when the sample lists differ: take the overlap / bring the rest in uncompared / stop.
+4. **Live page?** *Yes, show progress on a private page* or *No, narrate here only*. Say that the page is stored on
+   claude.ai and holds sample names, version names, output locations, ids and check results. Ask only where artifacts
+   with a database can be published; otherwise say there will be no live page.
 
 The plan lists:
 
@@ -170,11 +173,12 @@ The plan lists:
   - which org requests run in, if it could not be selected;
 - what will NOT happen: no existing dataset, group, block, chain or version is changed.
 
-A "yes" covers every write in the plan, plus the clipboard copy and the private report page. Anything else needs a new ask.
+A "yes" covers every write in the plan, plus the live page if chosen, the clipboard copy and the private report page. Anything else needs a new ask.
 
 ## Q2. Create (in this order, stop on the first failure and report it)
 
-Narrate with counters.
+Narrate with counters. If the user chose the live page, start it before the first write and keep it up to date, as in
+`references/live-page.md`.
 
 1. Missing datasets: batch upsert by name, with file metadata where present, no files.
 2. Offline version(s): baseline first, then test. Chosen names and variant.
@@ -226,9 +230,12 @@ Before any results check:
 
 ## Q5. Publish the report page (private, automatic)
 
-Load `artifact-design`, then build the page from `report-template.html` in this skill's folder: copy it to the
-scratchpad, replace the `{{...}}` placeholders and delete any section that does not apply, then publish with a
-`report` icon. Publish even when the result is pending. Use the plain words the server returned; no invented success.
+Build the page from `report-template.html` in this skill's folder: copy it to the scratchpad, replace the `{{...}}`
+placeholders (the comment at the top shows the markup for repeated items), delete any section that does not apply and
+every HTML comment, then publish with a `report` icon. With one version, drop the test column and name the other for
+that version. Publish even when the result is pending. Use the plain words the
+server returned; no invented success. The report and the live page share one design and the same order of sections: do
+not restyle either, and make a change to one in both.
 
 Finish with a short terminal message: the result as reported (or pending), the report link, and the next step.
 
