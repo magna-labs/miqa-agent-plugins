@@ -38,6 +38,10 @@ A small change should take one run, not a research pass. Nothing here saves to a
 | signed percent difference from B, to display | `A.percent_difference_from(B)` |
 | absolute difference, to display | `A.abs_difference_from(B)` |
 
+- **Tables** are different: `data_baseline.rows.compare_all_fields(data_test.rows, on=[<key>], default_threshold=0.01)`
+  `.summary().is_match_within_threshold`. Here the percentage is a **fraction** (0.01 is 1%, 1 allows 100%). For an
+  absolute amount add `numeric_default='absolute_diff'`. A baseline of 0 against anything else always fails a percent
+  tolerance.
 - `A.approx_equal(B)` allows an **absolute** 0.000001. It is not a percentage, and for values near or below that size
   it passes almost anything.
 - `within_percent_of` is relative to the value in the brackets, so put the reference (usually the baseline) there. If

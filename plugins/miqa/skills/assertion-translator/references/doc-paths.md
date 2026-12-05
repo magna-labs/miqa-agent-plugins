@@ -18,6 +18,7 @@ mounted documentation tools.
 | How do column-specific flexible comparison conditions work? |
 | How do I reshape and compare stats across multiple files? |
 | How do JSON and MDO comparison rules handle tolerance? |
+| How do I compare values or tables within a percent or absolute tolerance? |
 | How do I aggregate expression-based stats across files? |
 | What MDO concepts and check types are supported? |
 | What operations are supported on tabular data rows? |
