@@ -158,7 +158,8 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
 
   const offline = text => { $("status").textContent = "Not connected"; $("note").textContent = text; $("note").hidden = false; };
   const db = window.claude && await window.claude.use("db");
-  if (!db) return offline("Live updates are not available in this view. Sign in to claude.ai and open the page there.");
+  // right after the first publish the data connection may not exist yet; keep waiting, and only say so if it never comes
+  if (!db) { $("status").textContent = "Waiting"; setTimeout(() => offline("Live updates are not available in this view."), 10000); return; }
   const timer = setTimeout(() => offline("The run data cannot be reached yet."), 10000);
   db.doc("run/state").onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
