@@ -27,13 +27,18 @@ One document. Create it with a set, then merge changes into it, passing the vers
  "columns": ["<baseline version>", "<test version>", "Check"], "samples": ["<sample>"],
  "locations": {"<sample>": {"0": "s3://bucket/folder", "1": "s3://bucket/folder"}},
  "steps": {"0": {"name": "Create versions", "state": "waiting|running|done|failed", "detail": "",
-                 "started_at": "<ISO UTC>", "finished_at": "<ISO UTC>", "progress": {"done": 4, "total": 8},
+                 "group": "<heading this step sits under>", "started_at": "<ISO UTC>", "finished_at": "<ISO UTC>",
+                 "progress": {"done": 4, "total": 8},
                  "links": [{"label": "", "href": "https://..."}]}},
  "cells": {"<sample>": {"0": {"state": "done", "text": "Done", "link": {"label": "", "href": "https://..."}}}},
  "log": {"1": "Created version ..."}}
 ```
 
 - With one version, `columns` is that version and `Check`, and cell keys are `0` and `1`.
+- **Files column.** When the folder listing gave file counts, add a `Files` column before `Check` and fill it before any
+  execution is created, e.g. `6 → 5` (baseline → test) or just `6` with one version. Give a cell whose counts differ
+  `tone: "warning"`. Counts only; do not add sizes or names. Cell keys follow the column order, so `Check` moves to the
+  next index. The report page carries the same column.
 - `steps`, `log` and each sample's cells are maps keyed by number as text, so a merge touches only what changed.
 - Cell keys are column indexes. `tone` (`warning`, `failed`) on a cell overrides its colour.
 - `steps` leave out anything the plan does not do. Usual names: `Create datasets`, `Create versions`,
@@ -46,6 +51,17 @@ One document. Create it with a set, then merge changes into it, passing the vers
 ## Keep it up to date
 
 Update when a step starts and ends, and every few executions, one write at a time.
+
+Group related steps. Consecutive steps with the same `group` show under one heading that carries the group's overall
+state and "n of m done", with the steps indented below it. Use it for the checks: group `Prove the checks` holds
+`Draft the checks`, `Check the draft is well formed`, `Run on one sample against itself` and `Run on the chosen sample pairs`,
+and each one is marked done as it finishes, so the slowest stage shows movement instead of one spinner. Steps with no
+`group` stay at the top level.
+
+Write for the person watching, not for the agent. A step `detail`, the `now` line and the `summary` say what
+happened or what is being waited on, in plain words ("All 4 checks ran on all 4 samples"). Leave out tool names, how many
+times something was read or retried, and timings of individual calls. Say "deliberate always-failing checks" rather than
+"sentinels".
 
 Make slow steps feel alive:
 - Set `started_at` on the state and on each step when it starts, and `finished_at` when it ends, both read from the

@@ -12,6 +12,12 @@ must be the same sample. The reply covers every sample (tested on a test deploym
 checks, one call, a few seconds). Use one call per phase instead of one per sample, and read each sample's own result
 rather than the overall status, which only says whether the run completed.
 
+**How many pairs to prove on.** Proving shows that the checks run, can fail, and behave on real data. It is not a coverage
+run: the saved test evaluates every sample in the group. Prove on the first sample, one more chosen at random, and every
+sample whose file counts differ between the versions, and say which samples you used. With only a few samples, proving
+on all of them is fine. The replies repeat every sample's result, so a long list floods the conversation. The file counts
+come from the folder listing already read when matching samples; show them on the page (see `live-page.md`).
+
 **Order of the runs (two versions).**
 1. **Self-self first, on all assertions.** Take the first sample's baseline execution and use it as both baseline and
    test, with every drafted check plus the sentinels. This is the happy path. If anything errors or comes back incomplete
