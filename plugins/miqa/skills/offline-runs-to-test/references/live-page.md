@@ -1,7 +1,7 @@
 # Live progress page
 
-A private page that fills in while quick mode works, so the user can watch and open objects as they appear. Only when
-the user chose it in the confirmation. If publishing it or writing its data fails, say so in one line and carry on: the
+A private page that fills in while quick mode works, so the user can watch and open objects as they appear. On by default;
+skipped only when the user declined it. If publishing it or writing its data fails, say so in one line and carry on: the
 page never stops or delays the test.
 
 ## Start it
