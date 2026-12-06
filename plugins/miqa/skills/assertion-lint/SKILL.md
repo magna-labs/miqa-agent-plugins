@@ -3,7 +3,7 @@ name: assertion-lint
 description: Use when the user asks to lint, review, sanity-check or tidy a Miqa Test Block or a set of assertions, e.g. "lint this test block", "what's wrong with these assertions", "why does this check never fail", "can this block be faster", "find the mistakes in this check", or pastes assertions JSON and asks whether it is correct (via a connected Miqa MCP server). Reads the assertions, finds structural errors, checks that each check can actually pass and fail the way its name says, flags names used in the wrong place, and suggests reuse and performance improvements. Report-only: it never edits, saves or publishes a Test Block. Afterward it offers a shareable one-page HTML report with before-and-after diffs of the fixes.
 metadata:
   summary: Lint a Test Block's assertions for errors, unclear pass/fail, and reuse or performance problems.
-  version: 0.2.0
+  version: 0.3.0
 ---
 
 # Assertion lint
