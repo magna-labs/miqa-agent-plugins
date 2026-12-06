@@ -3,7 +3,7 @@ name: offline-runs-to-test
 description: Use when the user has results from runs that happened outside Miqa and wants them in Miqa, e.g. "I have outputs for these samples in a bucket", "bring these offline runs into Miqa", "set up executions for these samples", "start from these output folders and make a test", "quick offline test", "just make a test from these output folders", "compare these two versions of the same samples", "offline runs from this spreadsheet/csv/json/yaml" (via a connected Miqa MCP server). Takes samples with where each sample's outputs live, for one version or for a baseline and a test version, as a paste, a csv/excel/json/yaml file, parent folders to discover samples in, or an existing dataset group. Creates an offline version (or two) and one execution per sample, and can go on to create missing datasets, a dataset group, and a test block, chain and linked chain run. Has two modes. Quick mode asks only for version and test names, lists its assumptions, asks ONE confirmation, creates everything end to end, narrates as it goes, copies the chain link, rechecks the results and publishes a private report page; its checks are one basic "outputs have at least 1 file" check, checks suggested from the real files, or checks translated from the user's requirements, and anything beyond the basic check is run on real pairs and controls before it is saved. Step-by-step mode asks for approval at each stage and covers hand-chosen dataset metadata, executions only, and copying an existing block. Writes only after confirmation.
 metadata:
   summary: From samples and output locations to executions, a group and a chain run with checks, in a quick one-confirmation mode or step by step.
-  version: 0.5.0
+  version: 0.5.1
 ---
 
 # Offline Runs to Test
@@ -229,10 +229,6 @@ Before any results check:
   `sleep` may be capped; if it is blocked, make the call later instead of repeating it.
 - **Check coverage.** The report states `sample_count` and lists each sample under each check. Every sample in the plan
   must appear under every check. A missing sample is not a pass: say so.
-- **Compare with what the proving runs showed.** A saved run's first result has been wrong before: a sample passed
-  checks it had failed in the unsaved runs, and a re-run corrected it. The cause is not known. If a check that failed
-  on a pair while proving now passes on that same pair, say so plainly, show both, and offer a recheck. A recheck
-  replaces that run's results, so it needs the user's yes.
 - Judge results only by what the server reports. If a check errors or reports FAIL, say so plainly and offer a corrected
   new block; never edit existing ones.
 - If the report is not ready or the tool is off, continue with the result marked pending and give the chain run link so
