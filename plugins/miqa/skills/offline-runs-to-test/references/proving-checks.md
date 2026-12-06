@@ -6,6 +6,12 @@ This applies to checks drafted with `miqa:assertion-translator`. A schema valida
 the expression, so a check can validate cleanly and still error or never fail. Run every drafted check with the ad-hoc
 assertion run (nothing is saved) on real executions first.
 
+**Run all sample pairs in one call.** `exec_ids_baseline` and `exec_ids_test` take comma-separated ids in matching
+order (baseline "a,b,c,d", test "e,f,g,h"), so each baseline is paired with the test at the same position, and each pair
+must be the same sample. The reply covers every sample (tested on a test deployment in December 2026: four pairs, seven
+checks, one call, a few seconds). Use one call per phase instead of one per sample, and read each sample's own result
+rather than the overall status, which only says whether the run completed.
+
 **Order of the runs (two versions).**
 1. **Self-self first, on all assertions.** Take the first sample's baseline execution and use it as both baseline and
    test, with every drafted check plus the sentinels. This is the happy path. If anything errors or comes back incomplete
