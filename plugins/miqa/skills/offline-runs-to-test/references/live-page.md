@@ -31,11 +31,29 @@ One document. Create it with a set, then merge changes into it, passing the vers
                  "progress": {"done": 4, "total": 8},
                  "links": [{"label": "", "href": "https://..."}]}},
  "cells": {"<sample>": {"0": {"state": "done", "text": "Done", "link": {"label": "", "href": "https://..."}}}},
+ "input": {"summary": "", "creates": "", "assumptions": {"0": ""},
+           "columns": [{"name": "", "role": "", "path": true}],
+           "rows": {"0": {"cells": [""], "status": "Used|Skipped", "tone": "warning", "note": ""}}},
  "checks": {"0": {"name": "", "description": "", "state": "waiting|running|done|warning|failed", "text": ""}},
  "log": {"1": "Created version ..."}}
 ```
 
 - With one version, `columns` is that version and `Check`, and cell keys are `0` and `1`.
+- **Plan tab.** Write `input` before the first write, so the page shows what the run was given and what it will do. A
+  "Plan" tab appears next to "Run" only when `input` is there. Copy it from the plan printed for the confirmation:
+  - `summary`: the source and what was read, such as "wide-samples.csv · wide layout, one row per sample · 5 rows".
+  - `creates`: the counts, as one phrase ("2 versions, 8 executions, 1 dataset group, ..."), shown after "This run will
+    create".
+  - `assumptions`: the plan's assumptions, one short sentence each.
+  - `columns` and `rows`: the raw input, as it was given, unedited. Each column has a `name`, a `role` (for example
+    "sample name", "baseline location", or "ignored") and `path: true` for locations. Each row has its `cells` and a
+    `status` of `Used` or `Skipped`; a skipped row has `tone: "warning"` and a `note` saying why. The "In this run"
+    column is that status; do not put colour or marks in the cells.
+  - **For a file,** one row per row of the file. Show the first 50 rows and say "and N more" in `summary`.
+  - **For parent folders,** use the columns `Folder`, `Files`, `Matched sample` and `How matched` (exact, ignoring case
+    or `_`/`-`, or containment), one row per folder found. A folder that matched nothing, or one of several for the same
+    sample, is `Skipped` with the reason in `note`.
+  - Send locations and names only, as for the rest of the page.
 - **Checks card.** Once the checks are decided (the basic check, suggested ones or the user's requirements), list them in
   `checks`, in the order they were drafted: each check's `name` and its one-sentence `description`, written for the
   person watching. Leave `checks` out for the basic check alone, or when none were drafted. The card sits under Samples.

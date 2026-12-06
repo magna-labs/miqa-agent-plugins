@@ -34,6 +34,13 @@ a{color:var(--link);text-decoration:none;font-family:var(--mono);font-size:12px}
 .failed.chip,.failed.pill,.stopped.pill{background:var(--bad-soft);color:var(--bad)}.warning.chip,.warning.pill{background:var(--warn-soft);color:var(--warn)}
 .loc{display:block;margin-top:3px;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.root{margin:0 0 6px;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}.mono{font-family:var(--mono);font-size:12px}
+.tabs{display:flex;gap:4px;margin:14px 0 12px;border-bottom:1px solid var(--line)}.tabs button{font:inherit;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 16px;color:var(--mute);cursor:pointer}.tabs button[aria-selected=true]{color:inherit;font-weight:600;border-bottom-color:var(--blue)}.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.role{display:block;margin-top:3px;font-size:11px;font-weight:400;color:var(--mute)}.role.ignored{font-style:italic}
+td.path{font-family:var(--mono);font-size:11px;overflow-wrap:anywhere}
+
+#input-view h3{margin:18px 0 6px;font-size:12px;font-weight:600;color:var(--mute)}#plan-creates{margin:0}
+th.runcol,td.runcol{border-left:2px solid var(--blue-soft);background:var(--blue-soft)}th.runcol{color:var(--link)}
+
 .checks{list-style:none;margin:0;padding:0}.checks li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.checks li:last-child{border-bottom:0}.checks b{font-weight:600}.checks small{grid-column:1;color:var(--mute);font-size:12px;line-height:1.4}.checks .chip{grid-row:1/3;grid-column:2}
 #log{font-family:var(--mono);font-size:12px;max-height:200px;overflow:auto}#log li{padding:3px 0}
 .chip.running::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--blue-soft);border-top-color:var(--blue);animation:s .8s linear infinite}
@@ -54,6 +61,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
 <div class="bar"><i id="fill" style="width:2%"></i></div>
 <p class="now" id="now" hidden role="status"></p>
 <p class="note" id="note">Waiting for the run to start.</p>
+<nav class="tabs" id="tabs" role="tablist" hidden><button role="tab" id="tab-run" aria-selected="true">Run</button><button role="tab" id="tab-input" aria-selected="false">Plan</button></nav>
 <div class="grid" id="body" hidden>
 <section class="card"><h2>Setup</h2><ol id="steps"></ol></section>
 <div class="col">
@@ -62,6 +70,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
 <section class="card" id="checks-card" hidden><h2>Checks</h2><ul class="checks" id="checks"></ul></section>
 <section class="card"><h2>Activity</h2><ul class="plain" id="log"></ul></section>
 </div></div>
+<section class="card" id="input-view" hidden><h2>Plan</h2><p id="plan-creates"></p><h3>Input</h3><p class="note" id="input-sub"></p><div class="scroll"><table><thead id="in-head"></thead><tbody id="in-rows"></tbody></table></div><h3 id="assume-h">Assumptions</h3><ul class="plain" id="plan-assume"></ul></section>
 <footer id="foot">Generated from Miqa data</footer>
 </main>
 <script>
@@ -90,6 +99,17 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
   }
   setInterval(tick, 1000);
 
+  // Run is the default; Input is only offered when the run wrote down what it was given
+  let tab = "run";
+  const applyTab = () => {
+    const has = !!(state && state.input);
+    if (!has) tab = "run";
+    $("tabs").hidden = !has;
+    $("body").hidden = tab !== "run"; $("input-view").hidden = tab !== "input";
+    $("tab-run").setAttribute("aria-selected", tab === "run"); $("tab-input").setAttribute("aria-selected", tab === "input");
+  };
+  $("tab-run").onclick = () => { tab = "run"; applyTab(); };
+  $("tab-input").onclick = () => { tab = "input"; applyTab(); };
   function render(s) {
     const versions = s.columns.slice(0, -1), steps = byNumber(s.steps);
     document.title = s.title;
@@ -152,6 +172,25 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
       });
       return tr;
     }));
+    // what the run was given: a file's rows, or the folders found and the samples read from them
+    const inp = s.input;
+    if (inp) {
+      $("input-sub").textContent = inp.summary || "";
+      $("plan-creates").textContent = inp.creates ? "This run will create " + inp.creates + "." : ""; $("plan-creates").hidden = !inp.creates;
+      $("plan-assume").replaceChildren(...byNumber(inp.assumptions).map(t => el("li", "", t))); $("assume-h").hidden = !inp.assumptions;
+      const ih = el("tr");
+      (inp.columns || []).forEach(c => { const th = el("th", "", c.name); if (c.role) th.append(el("span", "role" + (c.role === "ignored" ? " ignored" : ""), c.role)); ih.append(th); });
+      ih.append(el("th", "runcol", "In this run"));
+      $("in-head").replaceChildren(ih);
+      $("in-rows").replaceChildren(...byNumber(inp.rows).map(row => {
+        const tr = el("tr");
+        (row.cells || []).forEach((c, i) => tr.append(el("td", ((inp.columns || [])[i] || {}).path ? "path" : "", c || "\u2014")));
+        const td = el("td", "runcol"); td.append(el("span", "chip " + (row.tone || "done"), row.status || "Used"));
+        if (row.note) td.append(el("span", "loc", row.note));
+        tr.append(td); return tr;
+      }));
+    }
+    applyTab();
     // what each check asks, and where it stands: name, one sentence, and a state that follows the proving steps
     $("checks-card").hidden = !s.checks;
     $("checks").replaceChildren(...byNumber(s.checks).map(c => {
@@ -173,7 +212,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
   db.doc("run/state").onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
     if (!snap.exists) { $("status").textContent = "Waiting"; return; }
-    state = snap.data(); changed = Date.now(); $("note").hidden = true; $("body").hidden = false; render(state);
+    state = snap.data(); changed = Date.now(); $("note").hidden = true; applyTab(); render(state);
   }, () => { clearTimeout(timer); offline("The connection to the run data was lost. Reload to try again."); });
 })();
 </script>
