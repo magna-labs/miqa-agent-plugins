@@ -34,6 +34,7 @@ a{color:var(--link);text-decoration:none;font-family:var(--mono);font-size:12px}
 .failed.chip,.failed.pill,.stopped.pill{background:var(--bad-soft);color:var(--bad)}.warning.chip,.warning.pill{background:var(--warn-soft);color:var(--warn)}
 .loc{display:block;margin-top:3px;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.root{margin:0 0 6px;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}.mono{font-family:var(--mono);font-size:12px}
+.checks{list-style:none;margin:0;padding:0}.checks li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.checks li:last-child{border-bottom:0}.checks b{font-weight:600}.checks small{grid-column:1;color:var(--mute);font-size:12px;line-height:1.4}.checks .chip{grid-row:1/3;grid-column:2}
 #log{font-family:var(--mono);font-size:12px;max-height:200px;overflow:auto}#log li{padding:3px 0}
 .chip.running::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--blue-soft);border-top-color:var(--blue);animation:s .8s linear infinite}
 .pbar{height:4px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 2px}.pbar i{display:block;height:100%;background:var(--blue);transition:width .4s}
@@ -58,6 +59,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
 <div class="col">
 <section class="card result" id="result" aria-live="polite" hidden><b id="r-word"></b><p id="r-text"></p><div class="links" id="r-links"></div></section>
 <section class="card"><h2>Samples</h2><p class="root" id="root" hidden>Outputs read from <span class="mono" id="root-path"></span></p><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card" id="checks-card" hidden><h2>Checks</h2><ul class="checks" id="checks"></ul></section>
 <section class="card"><h2>Activity</h2><ul class="plain" id="log"></ul></section>
 </div></div>
 <footer id="foot">Generated from Miqa data</footer>
@@ -149,6 +151,13 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
         seen[key] = value; tr.append(td);
       });
       return tr;
+    }));
+    // what each check asks, and where it stands: name, one sentence, and a state that follows the proving steps
+    $("checks-card").hidden = !s.checks;
+    $("checks").replaceChildren(...byNumber(s.checks).map(c => {
+      const li = el("li"), chip = el("span", "chip " + (c.tone || c.state || "waiting"), c.text || words[c.state] || "Waiting");
+      li.append(el("b", "", c.name), chip, el("small", "", c.description || ""));
+      return li;
     }));
     $("log").replaceChildren(...byNumber(s.log).reverse().map(m => el("li", "", m)));
     const anyLink = steps.flatMap(x => x.links || []).find(safe);

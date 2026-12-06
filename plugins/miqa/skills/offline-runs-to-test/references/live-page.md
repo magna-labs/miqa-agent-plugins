@@ -31,10 +31,21 @@ One document. Create it with a set, then merge changes into it, passing the vers
                  "progress": {"done": 4, "total": 8},
                  "links": [{"label": "", "href": "https://..."}]}},
  "cells": {"<sample>": {"0": {"state": "done", "text": "Done", "link": {"label": "", "href": "https://..."}}}},
+ "checks": {"0": {"name": "", "description": "", "state": "waiting|running|done|warning|failed", "text": ""}},
  "log": {"1": "Created version ..."}}
 ```
 
 - With one version, `columns` is that version and `Check`, and cell keys are `0` and `1`.
+- **Checks card.** Once the checks are decided (the basic check, suggested ones or the user's requirements), list them in
+  `checks`, in the order they were drafted: each check's `name` and its one-sentence `description`, written for the
+  person watching. Leave `checks` out for the basic check alone, or when none were drafted. The card sits under Samples.
+  - **State follows the proving stages, not each check.** All the checks are sent together in one call per stage, so they
+    all show the same state while a stage runs (`running`, with `text` such as "Passed on S01 · trying S04, S03") and all
+    get their results at once when it returns. Do not show one check running while the others wait.
+  - **After a stage,** put each check's own outcome in `text` for the samples tried so far, such as "Passed on S01 ·
+    flagged on S03", with `state` `warning` or `failed` if it flagged any and `done` if not.
+  - **These are not the saved run's results.** They cover only the samples tried while proving. When the saved run's
+    results are read, replace `text` with the run's own totals, such as "Flagged on 3 of 4".
 - **Files column.** When the folder listing gave file counts, add a `Files` column before `Check` and fill it before any
   execution is created, e.g. `6 → 5` (baseline → test) or just `6` with one version. Give a cell whose counts differ
   `tone: "warning"`. Counts only; do not add sizes or names. Cell keys follow the column order, so `Check` moves to the
