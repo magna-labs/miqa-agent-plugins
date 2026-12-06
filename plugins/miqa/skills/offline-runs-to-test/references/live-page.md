@@ -23,9 +23,11 @@ One document. Create it with a set, then merge changes into it, passing the vers
 {"title": "<test name>", "breadcrumb": "<pipeline name> / New test",
  "started_at": "<ISO 8601 UTC, read from the clock>", "finished_at": "<same, at the end>",
  "status": "running|passed|warning|failed|stopped", "summary": "",
+ "now": "what is being waited on right now, while status is running",
  "columns": ["<baseline version>", "<test version>", "Check"], "samples": ["<sample>"],
  "locations": {"<sample>": {"0": "s3://bucket/folder", "1": "s3://bucket/folder"}},
  "steps": {"0": {"name": "Create versions", "state": "waiting|running|done|failed", "detail": "",
+                 "started_at": "<ISO UTC>", "finished_at": "<ISO UTC>", "progress": {"done": 4, "total": 8},
                  "links": [{"label": "", "href": "https://..."}]}},
  "cells": {"<sample>": {"0": {"state": "done", "text": "Done", "link": {"label": "", "href": "https://..."}}}},
  "log": {"1": "Created version ..."}}
@@ -43,8 +45,17 @@ One document. Create it with a set, then merge changes into it, passing the vers
 
 ## Keep it up to date
 
-Update when a step starts and ends, and every few executions, one write at a time. Do not write just to say you are
-still waiting; the page shows how long ago it last changed.
+Update when a step starts and ends, and every few executions, one write at a time.
+
+Make slow steps feel alive:
+- Set `started_at` on the state and on each step when it starts, and `finished_at` when it ends, both read from the
+  clock. The page shows a running clock per step and the total.
+- Put `progress` on any step that has a count (executions created, checks proven) and update it every few items. The
+  bar moves inside the step.
+- Keep `now` to one short line about what is being waited on ("Waiting for the comparison run to evaluate 4 checks"),
+  and clear it when the run ends.
+- A running cell shows a spinner. The page says "still working" itself when nothing has changed for 20 seconds, so do
+  not write just to say you are waiting.
 
 ## Finish it
 

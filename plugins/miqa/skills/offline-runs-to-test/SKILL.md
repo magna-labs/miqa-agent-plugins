@@ -3,7 +3,7 @@ name: offline-runs-to-test
 description: Use when the user has results from runs that happened outside Miqa and wants them in Miqa, e.g. "I have outputs for these samples in a bucket", "bring these offline runs into Miqa", "set up executions for these samples", "start from these output folders and make a test", "quick offline test", "just make a test from these output folders", "compare these two versions of the same samples", "offline runs from this spreadsheet/csv/json/yaml" (via a connected Miqa MCP server). Takes samples with where each sample's outputs live, for one version or for a baseline and a test version, as a paste, a csv/excel/json/yaml file, parent folders to discover samples in, or an existing dataset group. Creates an offline version (or two) and one execution per sample, and can go on to create missing datasets, a dataset group, and a test block, chain and linked chain run. Has two modes. Quick mode asks only for version and test names, lists its assumptions, asks ONE confirmation, creates everything end to end, narrates as it goes, copies the chain link, rechecks the results and publishes a private report page; its checks are one basic "outputs have at least 1 file" check, checks suggested from the real files, or checks translated from the user's requirements, and anything beyond the basic check is run on real pairs and controls before it is saved. Step-by-step mode asks for approval at each stage and covers hand-chosen dataset metadata, executions only, and copying an existing block. Writes only after confirmation.
 metadata:
   summary: From samples and output locations to executions, a group and a chain run with checks, in a quick one-confirmation mode or step by step.
-  version: 0.4.0
+  version: 0.5.0
 ---
 
 # Offline Runs to Test
@@ -47,7 +47,7 @@ whenever a step may take more than a few seconds. Keep each line to what is happ
 
 - Before a read-only phase: "Looking up the pipeline and checking which samples already exist."
 - Inside a multi-item step, give a counter: "Creating executions, 5 of 10." Print a line every few items, not every item.
-- When waiting on Miqa, say so and say what happens next: "The results summary is still generating. Retrying, 2 of 10."
+- When waiting on Miqa, say so and say what happens next: "Waiting for the comparison run to evaluate, about 40 seconds." Do not retry in a loop.
 - When a step is slow by nature (results summaries, discovery of many folders), say roughly how long it should take.
 - After a batch of tool calls, one line of what came back before the next batch. No long silences.
 - Do not narrate trivia, and do not repeat what the previous line already said.
@@ -216,17 +216,27 @@ Before any results check:
 - Print a short "done" message: what was created and every link the server returned (versions, group, block, chain, chain
   runs). Say that the results check and the report page are next. Do not wait for the user.
 
-## Q4. Recheck the results (automatic)
+## Q4. Read the results (automatic)
 
 - Read the run environment for the test run: every sample's execution should be Done.
-- Read the run results. The summary is built in the background, usually in 2 to 3 minutes and longer when many jobs are
-  queued. Each request waits about 25 seconds before answering that it is still generating, and every request starts its
-  own report job. So ask for one run at a time, never several runs in parallel, and retry up to 10 times (about 5
-  minutes), saying "retrying, n of 10" each time. If it is still not ready, continue with the result marked pending and
-  give the chain run link so the user can open it later. Do not loop longer. Foreground `sleep` may be capped; if it is
-  blocked, just retry the call.
+- **Read the per-sample report, once:** `get_test_chain_run_report` (format json) for the comparison run, the run for the
+  newest version. Measured on a test deployment in December 2026, it answered in one call about 40 seconds after the run
+  was created, listed every sample under every check, and queued no extra jobs. Say "Waiting for the comparison run,
+  about 40 seconds." and make the one call.
+- **Do not loop on `get_test_chain_run_results`.** It answers "still generating" for roughly the first minute, and every
+  request starts its own report job on the default queue, so three calls mean three jobs. Use it only if the report tool
+  is switched off (it sits behind a server feature flag), at most twice, 30 seconds apart, one run at a time. Foreground
+  `sleep` may be capped; if it is blocked, make the call later instead of repeating it.
+- **Check coverage.** The report states `sample_count` and lists each sample under each check. Every sample in the plan
+  must appear under every check. A missing sample is not a pass: say so.
+- **Compare with what the proving runs showed.** A saved run's first result has been wrong before: a sample passed
+  checks it had failed in the unsaved runs, and a re-run corrected it. The cause is not known. If a check that failed
+  on a pair while proving now passes on that same pair, say so plainly, show both, and offer a recheck. A recheck
+  replaces that run's results, so it needs the user's yes.
 - Judge results only by what the server reports. If a check errors or reports FAIL, say so plainly and offer a corrected
   new block; never edit existing ones.
+- If the report is not ready or the tool is off, continue with the result marked pending and give the chain run link so
+  the user can open it later. Do not loop longer.
 
 ## Q5. Publish the report page (private, automatic)
 
@@ -288,8 +298,8 @@ Show what each stage will create and wait for a yes before it writes. Report eve
    - **Use an existing block directly** is not supported. It needs a route that does not exist yet. Say so, and offer
      the options above instead.
 6. **Check the result.** Read the new chain run's environment: every sample's execution should appear with status
-   Done. Then read the run's results and report each check's status. The results may still be generating; wait for
-   them as described in the quick mode results step (one run at a time, up to 10 tries) and say so if they are not
+   Done. Then read the run's results and report each check's status. The results may still be generating; read
+   them as described in the quick mode results step (the per-sample report, once) and say so if they are not
    ready. Do not report a run as passing before the results say so.
 
 ---
