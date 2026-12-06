@@ -21,6 +21,7 @@ ol,ul.plain{list-style:none;margin:0;padding:0}.list{margin:0;padding-left:18px;
 .step.done .ico{background:var(--ok-edge);border-color:var(--ok-edge);color:#fff}.step.done .ico::before{content:"\2713"}
 .step.failed .ico{background:var(--bad-edge);border-color:var(--bad-edge);color:#fff}.step.failed .ico::before{content:"!"}
 .step.waiting{color:var(--mute)}
+.step.sub{margin-left:11px;padding:4px 0 4px 18px;border-left:2px solid var(--line)}.step.sub .ico{width:14px;height:14px;font-size:9px;margin-top:3px}.step.sub small{font-size:11px}
 a{color:var(--link);text-decoration:none;font-family:var(--mono);font-size:12px}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .links{display:flex;flex-wrap:wrap;gap:2px 12px}
 .result b{display:block;font-size:18px;font-weight:600}.result p{margin:2px 0 8px}
@@ -33,9 +34,10 @@ a{color:var(--link);text-decoration:none;font-family:var(--mono);font-size:12px}
 .failed.chip,.failed.pill,.stopped.pill{background:var(--bad-soft);color:var(--bad)}.warning.chip,.warning.pill{background:var(--warn-soft);color:var(--warn)}
 .loc{display:block;margin-top:3px;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--mute);overflow-wrap:anywhere}.root{margin:0 0 6px;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}.mono{font-family:var(--mono);font-size:12px}
+.checks{list-style:none;margin:0;padding:0}.checks li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.checks li:last-child{border-bottom:0}.checks b{font-weight:600}.checks small{grid-column:1;color:var(--mute);font-size:12px;line-height:1.4}.checks .chip{grid-row:1/3;grid-column:2}
 #log{font-family:var(--mono);font-size:12px;max-height:200px;overflow:auto}#log li{padding:3px 0}
 .chip.running::before{content:"";width:8px;height:8px;border-radius:50%;border:2px solid var(--blue-soft);border-top-color:var(--blue);animation:s .8s linear infinite}
-.sub{height:4px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 2px}.sub i{display:block;height:100%;background:var(--blue);transition:width .4s}
+.pbar{height:4px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 2px}.pbar i{display:block;height:100%;background:var(--blue);transition:width .4s}
 .now{margin:10px 0 0;font-size:13px;font-weight:500;color:var(--link)}.now::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--blue);animation:p 1s infinite alternate}
 .el{font-family:var(--mono);color:var(--mute);margin-left:8px}
 .flash{animation:f 1.5s}@keyframes f{from{background:var(--warn-soft)}}
@@ -57,6 +59,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
 <div class="col">
 <section class="card result" id="result" aria-live="polite" hidden><b id="r-word"></b><p id="r-text"></p><div class="links" id="r-links"></div></section>
 <section class="card"><h2>Samples</h2><p class="root" id="root" hidden>Outputs read from <span class="mono" id="root-path"></span></p><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card" id="checks-card" hidden><h2>Checks</h2><ul class="checks" id="checks"></ul></section>
 <section class="card"><h2>Activity</h2><ul class="plain" id="log"></ul></section>
 </div></div>
 <footer id="foot">Generated from Miqa data</footer>
@@ -97,8 +100,8 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
     const finished = steps.reduce((n, x) => n + (x.state === "done" ? 1 : x.state === "running" ? part(x) : 0), 0);
     $("fill").style.width = Math.max(2, 100 * finished / (steps.length || 1)) + "%";
     $("now").textContent = s.now || ""; $("now").hidden = !s.now || s.status !== "running";
-    $("steps").replaceChildren(...steps.map(step => {
-      const li = el("li", "step " + step.state), body = el("div"), row = el("div", "links");
+    const renderStep = step => {
+      const li = el("li", "step " + step.state + (step.group ? " sub" : "")), body = el("div"), row = el("div", "links");
       const pr = step.progress && step.progress.total ? step.progress : null;
       const head = el("div", "", step.name);
       if (step.started_at && step.state !== "waiting") {
@@ -106,10 +109,22 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
         if (step.state === "running") t.dataset.start = step.started_at; else if (a && b) t.textContent = clock(Math.max(0, (b - a) / 1000));
         head.append(t);
       }
-      body.append(head, el("small", "", (step.detail || words[step.state]) + (pr ? " (" + pr.done + " of " + pr.total + ")" : "")));
-      if (pr && step.state === "running") { const sub = el("div", "sub"), i = el("i"); i.style.width = Math.min(100, 100 * pr.done / pr.total) + "%"; sub.append(i); body.append(sub); }
+      body.append(head, el("small", "", (step.detail || words[step.state]) + (pr && step.state === "running" ? " (" + pr.done + " of " + pr.total + ")" : "")));
+      if (pr && step.state === "running") { const bar = el("div", "pbar"), i = el("i"); i.style.width = Math.min(100, 100 * pr.done / pr.total) + "%"; bar.append(i); body.append(bar); }
       row.append(...links(step.links)); body.append(row); li.append(el("span", "ico"), body); return li;
-    }));
+    };
+    // consecutive steps that share a `group` sit under one heading that shows the group's overall state
+    const groupState = list => list.some(x => x.state === "failed") ? "failed" : list.some(x => x.state === "running") ? "running" : list.every(x => x.state === "done") ? "done" : "waiting";
+    const items = [];
+    steps.forEach((step, i) => {
+      if (step.group && (i === 0 || steps[i - 1].group !== step.group)) {
+        const members = steps.filter(x => x.group === step.group), li = el("li", "step " + groupState(members)), body = el("div");
+        body.append(el("div", "", step.group), el("small", "", members.filter(x => x.state === "done").length + " of " + members.length + " done"));
+        li.append(el("span", "ico"), body); items.push(li);
+      }
+      items.push(renderStep(step));
+    });
+    $("steps").replaceChildren(...items);
     $("result").hidden = s.status === "running"; $("result").className = "card result " + s.status;
     $("r-word").textContent = words[s.status] || s.status; $("r-text").textContent = s.summary || "";
     $("r-links").replaceChildren(...links(steps.slice(-2).flatMap(x => x.links || [])));
@@ -137,6 +152,13 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
       });
       return tr;
     }));
+    // what each check asks, and where it stands: name, one sentence, and a state that follows the proving steps
+    $("checks-card").hidden = !s.checks;
+    $("checks").replaceChildren(...byNumber(s.checks).map(c => {
+      const li = el("li"), chip = el("span", "chip " + (c.tone || c.state || "waiting"), c.text || words[c.state] || "Waiting");
+      li.append(el("b", "", c.name), chip, el("small", "", c.description || ""));
+      return li;
+    }));
     $("log").replaceChildren(...byNumber(s.log).reverse().map(m => el("li", "", m)));
     const anyLink = steps.flatMap(x => x.links || []).find(safe);
     $("foot").textContent = "Generated from Miqa data" + (anyLink ? " \u00b7 " + new URL(anyLink.href).host : "");
@@ -145,7 +167,8 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
 
   const offline = text => { $("status").textContent = "Not connected"; $("note").textContent = text; $("note").hidden = false; };
   const db = window.claude && await window.claude.use("db");
-  if (!db) return offline("Live updates are not available in this view. Sign in to claude.ai and open the page there.");
+  // right after the first publish the data connection may not exist yet; keep waiting, and only say so if it never comes
+  if (!db) { $("status").textContent = "Waiting"; setTimeout(() => offline("Live updates are not available in this view."), 10000); return; }
   const timer = setTimeout(() => offline("The run data cannot be reached yet."), 10000);
   db.doc("run/state").onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(timer);

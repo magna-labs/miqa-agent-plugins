@@ -3,7 +3,7 @@ name: offline-runs-to-test
 description: Use when the user has results from runs that happened outside Miqa and wants them in Miqa, e.g. "I have outputs for these samples in a bucket", "bring these offline runs into Miqa", "set up executions for these samples", "start from these output folders and make a test", "quick offline test", "just make a test from these output folders", "compare these two versions of the same samples", "offline runs from this spreadsheet/csv/json/yaml" (via a connected Miqa MCP server). Takes samples with where each sample's outputs live, for one version or for a baseline and a test version, as a paste, a csv/excel/json/yaml file, parent folders to discover samples in, or an existing dataset group. Creates an offline version (or two) and one execution per sample, and can go on to create missing datasets, a dataset group, and a test block, chain and linked chain run. Has two modes. Quick mode asks only for version and test names, lists its assumptions, asks ONE confirmation, creates everything end to end, narrates as it goes, copies the chain link, rechecks the results and publishes a private report page; its checks are one basic "outputs have at least 1 file" check, checks suggested from the real files, or checks translated from the user's requirements, and anything beyond the basic check is run on real pairs and controls before it is saved. Step-by-step mode asks for approval at each stage and covers hand-chosen dataset metadata, executions only, and copying an existing block. Writes only after confirmation.
 metadata:
   summary: From samples and output locations to executions, a group and a chain run with checks, in a quick one-confirmation mode or step by step.
-  version: 0.5.1
+  version: 0.5.2
 ---
 
 # Offline Runs to Test
@@ -153,9 +153,10 @@ Print the single plan as text, then ask once with AskUserQuestion. No second con
    seeing real results), *Suggest some for me* (you propose checks from the real files), *I'll give requirements* (they
    paste a list and you translate it). Skip this question if the user already said.
 3. Only when the sample lists differ: take the overlap / bring the rest in uncompared / stop.
-4. **Live page?** *Yes, show progress on a private page* or *No, narrate here only*. Say that the page is stored on
-   claude.ai and holds sample names, version names, output locations, ids and check results. Ask only where artifacts
-   with a database can be published; otherwise say there will be no live page.
+4. **Live page?** Always include this question in the same call. Options: *Yes, show progress on a private page*
+   (recommended) or *No, narrate here only*. Say that the page is stored on claude.ai and holds sample names, version
+   names, output locations, ids and check results. Ask only where artifacts with a database can be published; otherwise
+   say there will be no live page. Do not leave it out because the user did not mention a page.
 
 The plan lists:
 
@@ -193,7 +194,8 @@ Narrate with counters. If the user chose the live page, start it before the firs
    the `check_type` shared by every check inside that group** (comparative checks live in `paired_file_collection`,
    `paired_tabular_mdo_eval`, `file_collection_compare` and so on, never in a group with a made-up name such as `paired`
    or `metrics`); the schema validator does not catch this. Then read `references/proving-checks.md` and prove the
-   checks before step 6, because a test block needs its checks when it is created. The expression notes there only add what
+   checks before step 6, because a test block needs its checks when it is created. On the live page, show this as a group of
+   sub-steps (see `references/live-page.md`) rather than one long step. The expression notes there only add what
    can differ between deployments; they do not replace the translator. With one version, use the same execution as
    baseline and test (see "One version or two").
 6. Test block through a chain: `create_through: "chain"`, `datasource_group_id` = the group, `test_name` = the chosen
