@@ -33,7 +33,13 @@ One document. Create it with a set, then merge changes into it, passing the vers
  "cells": {"<sample>": {"0": {"state": "done", "text": "Done", "link": {"label": "", "href": "https://..."}}}},
  "input": {"summary": "", "creates": "", "assumptions": {"0": ""},
            "columns": [{"name": "", "role": "", "path": true}],
-           "rows": {"0": {"cells": [""], "status": "Used|Skipped", "tone": "warning", "note": ""}}},
+           "rows": {"0": {"cells": [""], "status": "Used|Skipped", "tone": "warning", "note": ""}},
+           "pairs": {"baseline": {"title": "Baseline parent folder", "path": "bucket/prefix/v1"},
+                     "test": {"title": "Test parent folder", "path": "bucket/prefix/v2"},
+                     "rows": {"0": {"sample": "S01", "match": "exact|ignoring case|containment",
+                                    "baseline": {"name": "S01", "files": 6, "tone": "warning"},
+                                    "test": {"name": "S01", "files": 6, "tone": "warning"},
+                                    "status": "Used|Skipped", "tone": "warning", "note": ""}}}},
  "checks": {"0": {"name": "", "description": "", "state": "waiting|running|done|warning|failed", "text": ""}},
  "log": {"1": "Created version ..."}}
 ```
@@ -50,9 +56,17 @@ One document. Create it with a set, then merge changes into it, passing the vers
     `status` of `Used` or `Skipped`; a skipped row has `tone: "warning"` and a `note` saying why. The "In this run"
     column is that status; do not put colour or marks in the cells.
   - **For a file,** one row per row of the file. Show the first 50 rows and say "and N more" in `summary`.
-  - **For parent folders,** use the columns `Folder`, `Files`, `Matched sample` and `How matched` (exact, ignoring case
-    or `_`/`-`, or containment), one row per folder found. A folder that matched nothing, or one of several for the same
-    sample, is `Skipped` with the reason in `note`.
+  - **For parent folders,** write `pairs` instead of `columns` and `rows`; the page then draws a schematic: the two
+    parent folders on top, and one row per sample joining its folder in each version.
+    - `baseline` and `test` each have a `title` and the parent folder's `path`.
+    - One row per **sample**, not per folder. `baseline` and `test` hold the folder `name` and its `files` count. Set
+      `tone: "warning"` on a folder whose count differs from its partner, and on the row, with `note: "file count
+      differs"`. The page leaves a folder's name out when it equals the sample name.
+    - `match` is how the folder was matched to the sample: `exact`, `ignoring case`, or `containment`. Anything but
+      `exact` is shown beside the row's status, so the odd matches stand out. Do not put it in the folder names.
+    - A folder with no partner, or one of several candidates for the same sample, has no pair: give it its own row,
+      `Skipped`, with the reason in `note`, and leave the missing side's `name` empty.
+    - With more than 12 samples the page draws a table instead (Sample, the two folders, Files), from the same data.
   - Send locations and names only, as for the rest of the page.
 - **Checks card.** Once the checks are decided (the basic check, suggested ones or the user's requirements), list them in
   `checks`, in the order they were drafted: each check's `name` and its one-sentence `description`, written for the
