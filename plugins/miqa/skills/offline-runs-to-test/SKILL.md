@@ -153,6 +153,10 @@ Print the single plan as text, then ask once with AskUserQuestion. No second con
    seeing real results), *Suggest some for me* (you propose checks from the real files), *I'll give requirements* (they
    paste a list and you translate it). Skip this question if the user already said.
 3. Only when the sample lists differ: take the overlap / bring the rest in uncompared / stop.
+4. **Live page?** Always include this question in the same call. Options: *Yes, show progress on a private page*
+   (recommended) or *No, narrate here only*. Say that the page is stored on claude.ai and holds sample names, version
+   names, output locations, ids and check results. Ask only where artifacts with a database can be published; otherwise
+   say there will be no live page. Do not leave it out because the user did not mention a page.
 
 The plan lists:
 
@@ -167,17 +171,14 @@ The plan lists:
   - the basic check is "Outputs should have at least 1 file": a `file_collection` check, `stat` `data.total_count > 0`,
     detail `data.total_count`; it says nothing about which files or how many;
   - the chain run picks up every sample in the group for each version;
-  - **a private live page shows progress, on by default.** It is stored on claude.ai and holds sample names, version
-    names, output locations, ids and check results. The user can say "no live page" to narrate here only. Where artifacts
-    with a database cannot be published, say there will be no live page;
   - which org requests run in, if it could not be selected;
 - what will NOT happen: no existing dataset, group, block, chain or version is changed.
 
-A "yes" covers every write in the plan, plus the live page (unless declined), the clipboard copy and the private report page. Anything else needs a new ask.
+A "yes" covers every write in the plan, plus the live page if chosen, the clipboard copy and the private report page. Anything else needs a new ask.
 
 ## Q2. Create (in this order, stop on the first failure and report it)
 
-Narrate with counters. Unless the user declined the live page, start it before the first write and keep it up to date, as in
+Narrate with counters. If the user chose the live page, start it before the first write and keep it up to date, as in
 `references/live-page.md`.
 
 1. Missing datasets: batch upsert by name, with file metadata where present, no files.
