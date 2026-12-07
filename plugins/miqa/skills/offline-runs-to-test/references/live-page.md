@@ -37,7 +37,7 @@ One document. Create it with a set, then merge changes into it, passing the vers
 {"title": "<test name>", "breadcrumb": "<pipeline name> / New test",
  "started_at": "<ISO 8601 UTC, read from the clock>", "finished_at": "<same, at the end>",
  "status": "running|passed|warning|failed|stopped", "summary": "",
- "now": "what is being waited on right now, while status is running",
+ "now": "only before the run starts, such as waiting for the go",
  "columns": ["<baseline version>", "<test version>", "Check"], "samples": ["<sample>"],
  "locations": {"<sample>": {"0": "s3://bucket/folder", "1": "s3://bucket/folder"}},
  "steps": {"0": {"name": "Create versions", "state": "waiting|running|done|failed", "detail": "",
@@ -135,11 +135,12 @@ state and "n of m done", with the steps indented below it. Use it for the checks
 and each one is marked done as it finishes, so the slowest stage shows movement instead of one spinner. Steps with no
 `group` stay at the top level.
 
-**Put every progress line on the page.** Each line you tell the user while working (see "Stay live" in `SKILL.md`) also
-goes to `now` and is added to `log`, in the same words. Send it in the same write as the step or cell change where there
-is one. Someone watching only the page should know as much as someone reading the conversation.
+**Put every progress line on the page.** Add each line you tell the user while working (see "Stay live" in `SKILL.md`) to
+`log`, in the same words, and what was found too ("S03 v2 has no BAM index"). While the run is going, the page also
+shows the newest `log` entry in the blue line at the top, so write an entry when it happens, not in a batch afterwards.
+Send it in the same write as the step or cell change where there is one.
 
-Write for the person watching, not for the agent. A step `detail`, the `now` line and the `summary` say what
+Write for the person watching, not for the agent. A step `detail`, a `log` entry and the `summary` say what
 happened or what is being waited on, in plain words ("All 4 checks ran on all 4 samples"). Leave out tool names, how many
 times something was read or retried, and timings of individual calls. Say "deliberate always-failing checks" rather than
 "sentinels".
@@ -149,8 +150,7 @@ Make slow steps feel alive:
   clock. The page shows a running clock per step and the total.
 - Put `progress` on any step that has a count (executions created, checks proven) and update it every few items. The
   bar moves inside the step.
-- Keep `now` to the latest progress line, short ("Waiting for the comparison run to evaluate 4 checks"), and clear it
-  when the run ends.
+- Keep each `log` entry short enough to read as the blue line ("Waiting for the comparison run to evaluate 4 checks").
 - A running cell shows a spinner. The page says "still working" itself when nothing has changed for 20 seconds, so do
   not repeat a line just to say you are still waiting.
 
