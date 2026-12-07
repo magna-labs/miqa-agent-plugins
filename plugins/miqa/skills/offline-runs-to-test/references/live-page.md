@@ -91,10 +91,16 @@ One document. Create it with a set, then merge changes into it, passing the vers
     flagged on S03", with `state` `warning` or `failed` if it flagged any and `done` if not.
   - **These are not the saved run's results.** They cover only the samples tried while proving. When the saved run's
     results are read, replace `text` with the run's own totals, such as "Flagged on 3 of 4".
+  - **Keep `text` short.** It is a badge beside the check's name, so a long one squeezes the name into a narrow column
+    and runs off the card. Use a count ("Flagged on 2 of 5", "Passed on 5 of 5") and put which samples and what differed
+    in `log` lines instead.
 - **Files column.** When the folder listing gave file counts, add a `Files` column before `Check` and fill it before any
   execution is created, e.g. `6 → 5` (baseline → test) or just `6` with one version. Give a cell whose counts differ
   `tone: "warning"`. Counts only; do not add sizes or names. Cell keys follow the column order, so `Check` moves to the
-  next index. The report page carries the same column.
+  next index. The report page carries the same column. With two versions and a Files column the columns are baseline,
+  test, Files, Check, so one sample's cells are:
+  `"S03": {"0": {"state": "done", "text": "Created (E22210)"}, "1": {"state": "done", "text": "Created (E22215)"},
+  "2": {"state": "done", "text": "6 → 5", "tone": "warning"}, "3": {"state": "warning", "text": "2 flagged"}}`.
 - `steps`, `log` and each sample's cells are maps keyed by number as text, so a merge touches only what changed.
 - Cell keys are column indexes. `tone` (`warning`, `failed`) on a cell overrides its colour.
 - `steps` leave out anything the plan does not do. Usual names: `Create datasets`, `Create versions`,
@@ -107,6 +113,10 @@ One document. Create it with a set, then merge changes into it, passing the vers
 ## Keep it up to date
 
 Update when a step starts and ends, and every few executions, one write at a time.
+
+Every cell starts as "Queued", so each one has to be written: after a version's executions are created, set that
+version's cell for every sample to `done` with the execution id; when the results are read, set each sample's `Check`
+cell. A cell nobody writes stays "Queued" for the whole run.
 
 Group related steps. Consecutive steps with the same `group` show under one heading that carries the group's overall
 state and "n of m done", with the steps indented below it. Use it for the checks: group `Prove the checks` holds

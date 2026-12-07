@@ -155,9 +155,9 @@ Print the single plan as text, then ask once with AskUserQuestion. No second con
    seeing real results), *Suggest some for me* (you propose checks from the real files), *I'll give requirements* (they
    paste a list and you translate it). Skip this question if the user already said.
 3. Only when the sample lists differ: take the overlap / bring the rest in uncompared / stop.
-4. **Live page?** Always include this question in the same call. Options: *Yes, show progress on a private page*
-   (recommended), *Yes, and wait for me to open it before you start* (for a demo or a screen share: the page is made
-   first and nothing is created until the user says to go) or *No, narrate here only*. Say that the page is stored on claude.ai and holds sample names, version
+4. **Live page?** Always include this question in the same call. Options, in this order: *Yes, and wait for me to open it
+   before you start* (recommended: the page is made first and nothing is created until the user says to go), *Yes, show
+   progress on a private page* (starts straight away) or *No, narrate here only*. Say that the page is stored on claude.ai and holds sample names, version
    names, output locations, ids and check results. Ask only where artifacts with a database can be published; otherwise
    say there will be no live page. Do not leave it out because the user did not mention a page.
 
@@ -207,12 +207,14 @@ until they say to go.
    checks before step 6, because a test block needs its checks when it is created. On the live page, show this as a group of
    sub-steps (see `references/live-page.md`) rather than one long step. The expression notes there only add what
    can differ between deployments; they do not replace the translator. With one version, use the same execution as
-   baseline and test (see "One version or two").
+   baseline and test (see "One version or two"). **Set `failtype` to `warn` on every check you keep**, as the plan says. This
+   overrides the translator's own default of failing suggested checks; a user who wants `fail` can switch it afterwards.
 6. Test block through a chain: `create_through: "chain"`, `datasource_group_id` = the group, `test_name` = the chosen
    name. One version: `execution_id` = the first execution. Two versions: `baseline_execution_id` and
    `test_execution_id` of the first overlapping sample. Miqa creates one chain run per version; the comparison is the run
    for the test (newest) version.
-7. Find the chain run(s) by chain name.
+7. Find the chain run(s) by chain name, and keep only the runs whose `testchain_id` is the chain just created. Chain names
+   are not unique, so an older chain with the same name can be listed beside the new one.
 
 To change the block after it is created, or to apply an updated block to an existing run, read
 `references/changing-the-block.md` first.
@@ -249,8 +251,8 @@ Before any results check:
 ## Q5. Publish the report page (private, automatic)
 
 Build the page from `report-template.html` in this skill's folder: copy it to the scratchpad, replace the `{{...}}`
-placeholders (the comment at the top shows the markup for repeated items), delete any section that does not apply and
-every HTML comment, then publish with a `report` icon. With one version, drop the test column and name the other for
+placeholders (the comment at the top shows the markup for repeated items, including one row per check in the single
+"Checks" card), delete any section that does not apply and every HTML comment, then publish with a `report` icon. With one version, drop the test column and name the other for
 that version. Publish even when the result is pending. Use the plain words the
 server returned; no invented success. The report and the live page share one design and the same order of sections: do
 not restyle either, and make a change to one in both.
