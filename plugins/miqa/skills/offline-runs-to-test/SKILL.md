@@ -261,10 +261,23 @@ Finish with a short terminal message: the result as reported (or pending), the r
 
 ## Q6. Next step
 
-If only the basic check was used: say the test exists and can be opened now, and ask whether they want to build checks
-around their actual data (suggest some, or paste requirements). If they pick requirements, hand off to
-`assertion-translator` (draft from what they describe, using the executions just created), and prove what it drafts as
-in `references/proving-checks.md`. Create nothing until the user confirms. Never start this unprompted.
+End with two or three follow-ups, one line each, and ask which (if any) they want. Take them only from what this run
+found: the flagged samples, the checks left out, and the report's "Not verified" list. Do not offer a generic menu. Create
+nothing until the user confirms, and never start one unprompted. Pick from these as they apply:
+
+- **Only the basic check was used:** say the test exists and can be opened now, and offer to build checks around their
+  actual data (suggest some, or paste requirements). If they pick requirements, hand off to `assertion-translator` (draft
+  from what they describe, using the executions just created), and prove what it drafts as in
+  `references/proving-checks.md`.
+- **A check gates on an exact match, or a check was left out for lack of a threshold:** offer to propose a threshold from
+  the data, following "Proposing thresholds from the data" in `assertion-translator`, and name the values or differences it came from.
+- **A sample stands out from the others in both versions** (not only between them): offer a check for it, and ask for the
+  threshold.
+- **Checks are set to `warn`:** once they have seen what the checks flag, offer to switch named ones to `fail`.
+- **A flag points to a defect in the pipeline** (a missing or stray file, say): ask whether a ticket exists and offer to
+  tag the check with its `external_id`.
+- **Something was skipped because a fact was unknown** (such as what an error looks like in a log): offer to ask for it
+  and add the check.
 
 ---
 
