@@ -79,6 +79,11 @@ before saving it.
 - `.length` and `.is_unique` can return no result on a mapped tabular column; avoid them unless an ad-hoc run confirms
   they work.
 - A boolean stat hides the number. Bind the value in `_precompute` and set `detail_display_stat` to it.
+- "Identical to the baseline" needs a check that actually flags a change. A row comparison such as
+  `compare_all_fields(...).summary().is_match_within_threshold` passed on samples whose values had clearly moved, because its
+  default tolerance is looser than exact. When the user wants an exact match and gave no tolerance, bind each column's
+  test-minus-baseline difference in `_precompute`, make `stat` true only when they are all `0`, and show the differences in
+  `detail_display_stat`. Confirm it fails on a sample you know differs.
 - These work: `data.has_sibling_files('.bam', ['.bam.bai'])`, `data.files.with_size_less_than(1).count`,
   `data.files.with_extension([...]).count`, `data.files.map('extension').unique`, `files.frequency('extension')`.
 - Paired checks use `"versions": [-1]` and compare with the previous version of the same sample.
