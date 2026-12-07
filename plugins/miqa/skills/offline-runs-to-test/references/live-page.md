@@ -15,6 +15,17 @@ Before the first write:
 
 Tool names for publishing, declaring and writing differ between Claude clients; use the ones offered.
 
+## Wait for the user
+
+Only when the user chose *Yes, and wait for me to open it before you start*. Write the first state with `status`
+"running", every step "waiting", the plan in `input`, `now` set to "Ready. Waiting for you to say go.", and leave
+`started_at` out so no timer runs. Give the link, then say in one line "The page is ready and nothing has been created
+yet. Say go when you want me to start.", and stop. Do not use the prompt tool for this: a plain message keeps the
+screen free to show the page. Any reply that says to start (go, start, yes, ok) begins the writes: set `started_at`
+from the clock in the first merge and clear `now`. A request to change something goes back to the plan, and the page's
+`input` is rewritten before waiting again. The page's "updated Ns ago, still working" line keeps counting while it
+waits; that is expected.
+
 ## The state
 
 One document. Create it with a set, then merge changes into it, passing the version returned by the last write.
