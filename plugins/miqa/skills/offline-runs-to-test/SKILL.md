@@ -154,7 +154,8 @@ Print the single plan as text, then ask once with AskUserQuestion. No second con
    paste a list and you translate it). Skip this question if the user already said.
 3. Only when the sample lists differ: take the overlap / bring the rest in uncompared / stop.
 4. **Live page?** Always include this question in the same call. Options: *Yes, show progress on a private page*
-   (recommended) or *No, narrate here only*. Say that the page is stored on claude.ai and holds sample names, version
+   (recommended), *Yes, and wait for me to open it before you start* (for a demo or a screen share: the page is made
+   first and nothing is created until the user says to go) or *No, narrate here only*. Say that the page is stored on claude.ai and holds sample names, version
    names, output locations, ids and check results. Ask only where artifacts with a database can be published; otherwise
    say there will be no live page. Do not leave it out because the user did not mention a page.
 
@@ -180,6 +181,8 @@ A "yes" covers every write in the plan, plus the live page if chosen, the clipbo
 
 Narrate with counters. If the user chose the live page, start it before the first write and keep it up to date, as in
 `references/live-page.md`.
+If they chose to wait, stop after giving the link (see "Wait for the user" in `references/live-page.md`) and make no write
+until they say to go.
 
 1. Missing datasets: batch upsert by name, with file metadata where present, no files.
 2. Offline version(s): baseline first, then test. Chosen names and variant.
