@@ -3,7 +3,7 @@ name: test-chain-explainer
 description: Use when the user asks what a Miqa test chain or a test chain run tests for, e.g. "what does this run test for", "what does this chain check", "summarize the tests in this chain", "what is this run actually testing", from a chain run page, a chain page, a run id or a chain name (via a connected Miqa MCP server). Reads the current assertions of every test block in the chain and summarizes them together in plain English, without reading any results. For one test block's checks in depth use assertion-explainer; for what passed or failed use version-rollup or the run's own results.
 metadata:
   summary: Explain what a test chain run tests for, from its test blocks' current checks.
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Test Chain Explainer
@@ -13,7 +13,7 @@ for?" by reading those checks and summarizing them across the whole chain. It ne
 results, report, summary or metrics tools. The answer is the same whether the run passed or failed, because it describes
 the tests, not the outcome.
 
-It calls `get_test_chain_run_environment`, `api_get_test_block_versions`, `api_get_test_block_version`,
+It calls `get_test_chain_run_environment` (always with `light` set to true), `api_get_test_block_version`,
 `find_test_chain_runs_by_chain_name` and `get_output_explorer_vocabulary` on whichever Miqa MCP server is connected
 (some deployments prefix the tool names with `api_`). It only reads.
 
@@ -28,16 +28,19 @@ It calls `get_test_chain_run_environment`, `api_get_test_block_versions`, `api_g
    - **Bare numbers:** a Test Chain Run id and an Execution id can overlap numerically, so ask which it is before
      resolving.
 
-2. **List the blocks.** Call `get_test_chain_run_environment` for the run. Each entry in `test_blocks` has the block's
-   `testblock_id`, `testblock_name`, the `testblock_version_id` the run used, and that version's full `assertions`.
-   Ignore the datasets, statuses and dates in it; they are not part of the answer.
+2. **List the blocks, in one call.** Call `get_test_chain_run_environment` for the run with `light` set to **true**. Always
+   set it: without it the call loads every block run in full, stored results included, which is slow and can take
+   minutes on a chain with large results, and it adds nothing this skill uses. Each entry in `test_blocks` has the
+   block's `testblock_id` and `testblock_name`, the `testblock_version_id` the run used and that version's full
+   `assertions`, the block's `current_testblock_version_id`, and `run_used_current_version`.
 
-3. **Use the current version.** For each block, call `api_get_test_block_versions(tb_id, limit=1)` and compare its
-   `current_version_id` with the version the run used.
-   - Same version: use the `assertions` already in the environment. No further call.
-   - A newer version exists: fetch it with `api_get_test_block_version(version_id)` and describe that one. Say once, in
-     that block's heading, that the run used an older version, for example "run used version 1245; current is 1262".
-     The run's results may reflect the older checks, and the reader should know the description is of the current ones.
+3. **Use the current version, with no lookup per block.** Compare each block's two version fields from step 2; do not
+   call a version-history tool for each block.
+   - `run_used_current_version` is true: use the `assertions` already in the entry. No further call.
+   - It is false: the block was edited after the run. Fetch the current version once with
+     `api_get_test_block_version(current_testblock_version_id)` and describe that one. Say once, in that block's
+     heading, that the run used an older version, for example "run used version 1245; current is 1262". The run's
+     results may reflect the older checks, and the reader should know the description is of the current ones.
 
 4. **Read the checks the way `assertion-explainer` does.** Follow its steps 2 to 4 for every block, once for the whole
    chain: call `get_output_explorer_vocabulary()` once and keep it; resolve `_extends`, `_variables` and `_precompute`
@@ -65,5 +68,6 @@ It calls `get_test_chain_run_environment`, `api_get_test_block_versions`, `api_g
 ## Notes
 
 - Read-only. This skill never creates or edits a test block, version, chain or run.
-- It uses no results data, so it is fast: one environment call, one version lookup per block, one vocabulary call.
+- It uses no results data, so it is fast: one light environment call, one version fetch only for a block edited since the
+  run, and one vocabulary call.
 - Name the run and chain you used, and each block's version, so the reader knows what was described.
