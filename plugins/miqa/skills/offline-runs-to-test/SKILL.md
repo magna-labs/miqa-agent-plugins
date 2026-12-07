@@ -115,7 +115,9 @@ The dataset group is named `<test name> group`. Do not ask for it.
 Narrate this phase. Everything here is read-only.
 
 - `get_org_context`. One org: use it. Several and none selected: ask which, in the same step as the names. Hosted servers
-  cannot switch org; pass `org_id` to tools that take it, and note in the plan which org requests will run in.
+  cannot switch org (`set_organization` is refused), so do not ask the user to choose one: a choice cannot be applied.
+  Pass `org_id` to tools that take it, and say in the plan that writes go to the caller's default organization, naming it
+  if the server shows it. After the first write, check that the returned links belong to the organization the user expects.
 - Resolve the pipeline. List the pipeline's datasets and match sample names against them. Report matches and unmatched
   names.
 - Read the offline-version options; use the default variant (or the only one). Note: a variant can show
@@ -179,8 +181,13 @@ A "yes" covers every write in the plan, plus the live page if chosen, the clipbo
 
 ## Q2. Create (in this order, stop on the first failure and report it)
 
-Narrate with counters. If the user chose the live page, start it before the first write and keep it up to date, as in
-`references/live-page.md`.
+Narrate with counters.
+
+**Step 0 (gate): the live page, when the user chose it.** Read `references/live-page.md` now, before any write, and do
+everything under "Start it": publish the page, declare its capabilities, write the first state, give the user the link.
+**Make no write in steps 1 to 7 until the link has been given.** Then keep the page up to date through every later step.
+If you notice mid-run that you skipped this, say so, build the page from what already exists, and carry on. Do not
+continue silently without it.
 If they chose to wait, stop after giving the link (see "Wait for the user" in `references/live-page.md`) and make no write
 until they say to go.
 

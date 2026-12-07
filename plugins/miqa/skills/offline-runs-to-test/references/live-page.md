@@ -8,7 +8,9 @@ page never stops or delays the test.
 
 Before the first write:
 
-1. Publish `live-template.html` from this skill's folder, unchanged, as a new private artifact (icon `activity`).
+1. Publish `live-template.html` from this skill's folder, unchanged, as a new private artifact (icon `activity`). The
+   publish tool may refuse files inside the plugin folder ("only files this session is allowed to read"). If so, copy the
+   template to the scratchpad as `index.html` with `cp` and publish that copy.
 2. Declare its capabilities as `{"db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}}`.
 3. Write the first state to the document `run/state`.
 4. Give the user the link on its own line, and copy it to the clipboard where available.
