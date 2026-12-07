@@ -66,7 +66,7 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
 <span class="pill" id="status">Connecting</span><span class="crumb" id="age"></span>
 <div class="bar"><i id="fill" style="width:2%"></i></div>
 <p class="now" id="now" hidden role="status"></p>
-<p class="note" id="note">Waiting for the run to start.</p>
+<p class="note" id="note">Building the plan: checking the pipeline, the folders and the samples.</p>
 <nav class="tabs" id="tabs" role="tablist" hidden><button role="tab" id="tab-run" aria-selected="true">Run</button><button role="tab" id="tab-input" aria-selected="false">Plan</button></nav>
 <div class="grid" id="body" hidden>
 <section class="card"><h2>Setup</h2><ol id="steps"></ol></section>
@@ -236,11 +236,11 @@ footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);color:v
   const offline = text => { $("status").textContent = "Not connected"; $("note").textContent = text; $("note").hidden = false; };
   const db = window.claude && await window.claude.use("db");
   // right after the first publish the data connection may not exist yet; keep waiting, and only say so if it never comes
-  if (!db) { $("status").textContent = "Waiting"; setTimeout(() => offline("Live updates are not available in this view."), 10000); return; }
+  if (!db) { $("status").textContent = "Preparing"; setTimeout(() => offline("Live updates are not available in this view."), 10000); return; }
   const timer = setTimeout(() => offline("The run data cannot be reached yet."), 10000);
   db.doc("run/state").onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
-    if (!snap.exists) { $("status").textContent = "Waiting"; return; }
+    if (!snap.exists) { $("status").textContent = "Preparing"; return; }
     state = snap.data(); changed = Date.now(); $("note").hidden = true; applyTab(); render(state);
   }, () => { clearTimeout(timer); offline("The connection to the run data was lost. Reload to try again."); });
 })();
