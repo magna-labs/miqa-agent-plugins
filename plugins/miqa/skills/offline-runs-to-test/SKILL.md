@@ -187,7 +187,8 @@ Narrate with counters.
 everything under "Start it": publish the page, declare its capabilities, write the first state, give the user the link.
 **Make no write in steps 1 to 7 until the link has been given.** Then keep the page up to date through every later step.
 If you notice mid-run that you skipped this, say so, build the page from what already exists, and carry on. Do not
-continue silently without it.
+continue silently without it. Update the page after every write and before invoking any other skill (the check-drafting
+handoff is where it goes stale); see "Keep it up to date" in `references/live-page.md`.
 If they chose to wait, stop after giving the link (see "Wait for the user" in `references/live-page.md`) and make no write
 until they say to go.
 

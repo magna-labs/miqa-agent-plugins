@@ -20,7 +20,7 @@ Tool names for publishing, declaring and writing differ between Claude clients; 
 ## Wait for the user
 
 Only when the user chose *Yes, and wait for me to open it before you start*. Write the first state with `status`
-"running", every step "waiting", the plan in `input`, `now` set to "Ready. Waiting for you to say go.", and leave
+"running", every step "waiting", the plan in `input`, `now` set to "Plan ready. Waiting for your go.", and leave
 `started_at` out so no timer runs. Give the link, then say in one line "The page is ready and nothing has been created
 yet. Say go when you want me to start.", and stop. Do not use the prompt tool for this: a plain message keeps the
 screen free to show the page. Any reply that says to start (go, start, yes, ok) begins the writes: set `started_at`
@@ -99,7 +99,7 @@ One document. Create it with a set, then merge changes into it, passing the vers
   `tone: "warning"`. Counts only; do not add sizes or names. Cell keys follow the column order, so `Check` moves to the
   next index. The report page carries the same column. With two versions and a Files column the columns are baseline,
   test, Files, Check, so one sample's cells are:
-  `"S03": {"0": {"state": "done", "text": "Created (E22210)"}, "1": {"state": "done", "text": "Created (E22215)"},
+  `"S03": {"0": {"state": "done", "text": "Created"}, "1": {"state": "done", "text": "Created"},
   "2": {"state": "done", "text": "6 → 5", "tone": "warning"}, "3": {"state": "warning", "text": "2 flagged"}}`.
 - `steps`, `log` and each sample's cells are maps keyed by number as text, so a merge touches only what changed.
 - Cell keys are column indexes. `tone` (`warning`, `failed`) on a cell overrides its colour.
@@ -114,8 +114,15 @@ One document. Create it with a set, then merge changes into it, passing the vers
 
 Update when a step starts and ends, and every few executions, one write at a time.
 
+**Write the page right after every write to Miqa, before the next call.** This includes the handoff into another
+skill: finish the page update for the step that just ended, and mark the next step running, before invoking
+`assertion-translator` or any other sub-skill. The page only shows what was written to it, so a gap in updates
+leaves it stuck on the last step ("Creating the dataset group" long after the group exists). While proving checks,
+update the "Prove the checks" sub-steps after each ad hoc run, not once at the end.
+
 Every cell starts as "Queued", so each one has to be written: after a version's executions are created, set that
-version's cell for every sample to `done` with the execution id; when the results are read, set each sample's `Check`
+version's cell for every sample to `done` with the text "Created" (no execution id in the chip: ids are bulky and
+mean nothing to the reader; add a `link` only if the server returned a full URL); when the results are read, set each sample's `Check`
 cell. A cell nobody writes stays "Queued" for the whole run.
 
 Group related steps. Consecutive steps with the same `group` show under one heading that carries the group's overall
@@ -138,6 +145,12 @@ Make slow steps feel alive:
   and clear it when the run ends.
 - A running cell shows a spinner. The page says "still working" itself when nothing has changed for 20 seconds, so do
   not write just to say you are waiting.
+
+## What was found
+
+Once the executions are created, read the outputs of one execution per version (`inspect_execution_outputs`) and add
+one `log` line saying what was found: the file types, the table columns, and any difference between the versions. The
+folder listing gives only counts, so this cannot go in the plan. Report it in the same words on the report page.
 
 ## Finish it
 
