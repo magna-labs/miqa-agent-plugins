@@ -229,6 +229,25 @@ requirements. It replaces the report-only default above for those suggestions.
   executions' datasets differ. With none named, compare the execution with itself, and say that a
   self-comparison shows the check runs, not that nothing changed.
 
+#### Proposing thresholds from the data
+
+When a suggested check needs a threshold nobody gave, do not invent one. Offer one as a proposal the
+user confirms, and save the check with it only after they say yes.
+
+- Derive it from data that is independent of the comparison under test: the spread of that value
+  across samples in the baseline version, or its history across earlier runs. Never fit it to the
+  baseline and test pair being checked, because that puts the regression you want flagged into the
+  tolerance.
+- Show the values it came from and how many points there were. With fewer than about 10, call it a
+  rough starting point.
+- Until the user confirms, gate on the strictest condition that needs no threshold, such as an exact
+  match, or leave the check out. Say which in the coverage report under Assumptions, and name the
+  stat as a threshold candidate.
+- A comparison summary with no threshold given does not necessarily gate on any difference. On one
+  deployment, `compare_all_fields(...).summary().is_match_within_threshold` passed a pair whose
+  contamination had changed 68-fold. For an exact match use `.summary().is_perfect_match`, and prove
+  that the check fails on a pair you know differs.
+
 ## Coverage report
 
 Before marking a behavior `dropped`, check the analyzer and chart search topics in
