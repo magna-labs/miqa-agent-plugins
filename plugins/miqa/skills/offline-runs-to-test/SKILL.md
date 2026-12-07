@@ -270,7 +270,7 @@ nothing until the user confirms, and never start one unprompted. Pick from these
   from what they describe, using the executions just created), and prove what it drafts as in
   `references/proving-checks.md`.
 - **A check gates on an exact match, or a check was left out for lack of a threshold:** offer to propose a threshold from
-  the data, following "Proposing thresholds from the data" in `assertion-translator`, and name the values it came from.
+  the data, following "Proposing thresholds from the data" in `assertion-translator`, and name the values or differences it came from.
 - **A sample stands out from the others in both versions** (not only between them): offer a check for it, and ask for the
   threshold.
 - **Checks are set to `warn`:** once they have seen what the checks flag, offer to switch named ones to `fail`.

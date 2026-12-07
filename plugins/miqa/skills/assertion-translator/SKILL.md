@@ -234,22 +234,21 @@ requirements. It replaces the report-only default above for those suggestions.
 When a suggested check needs a threshold nobody gave, do not invent one. Offer one as a proposal the
 user confirms, and save the check with it only after they say yes.
 
-- Derive it from data that is independent of the comparison under test: the spread of that value
-  across samples in the baseline version, or its history across earlier runs. Never fit it to the
-  baseline and test pair being checked, because that puts the regression you want flagged into the
-  tolerance.
+- Derive it from the spread of that value across samples in the baseline version, or its history
+  across earlier runs.
+- Or from the baseline and test pair itself: report the level of difference seen (the largest per
+  field, and in which samples) and ask whether it is acceptable. If it is, propose a threshold that
+  covers it. Say that it was set from this pair. Do not fit one without asking, because that would
+  put a regression into the tolerance. A difference the user calls unacceptable stays outside it.
 - Show the values it came from and how many points there were. With fewer than about 10, call it a
   rough starting point.
 - Until the user confirms, gate on the strictest condition that needs no threshold, such as an exact
   match, or leave the check out. Say which in the coverage report under Assumptions, and name the
   stat as a threshold candidate.
-- `compare_all_fields` gives a numeric field no limit unless it has a threshold, so
-  `.summary().is_match_within_threshold` is true whatever changed. On one deployment it passed a pair
-  whose contamination had changed 68-fold. State the threshold: `default_threshold=0` for an exact
-  match, or a value for a tolerance. Prove that the check fails on a pair you know differs.
-- There is no `threshold=` parameter on `compare_all_fields`; passing one stops the check from
-  evaluating. Prefer `compare_all_fields` over `match(...).compare_fields(...)` even for a few
-  columns: list them with `fields=[...]` and set `default_threshold` or `threshold_overrides`.
+- With `compare_all_fields`, set `default_threshold=0` for an exact match, or the tolerance value.
+  Without one, numeric fields never fail.
+- Prefer `compare_all_fields` over `match(...).compare_fields(...)` even for a few columns: list
+  them with `fields=[...]`.
 
 ## Coverage report
 
