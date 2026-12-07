@@ -1,9 +1,9 @@
 ---
 name: offline-runs-to-test
-description: Use when the user has results from runs that happened outside Miqa and wants them in Miqa, e.g. "I have outputs for these samples in a bucket", "bring these offline runs into Miqa", "set up executions for these samples", "start from these output folders and make a test", "quick offline test", "just make a test from these output folders", "compare these two versions of the same samples", "offline runs from this spreadsheet/csv/json/yaml" (via a connected Miqa MCP server). Takes samples with where each sample's outputs live, for one version or for a baseline and a test version, as a paste, a csv/excel/json/yaml file, parent folders to discover samples in, or an existing dataset group. Creates an offline version (or two) and one execution per sample, and can go on to create missing datasets, a dataset group, and a test block, chain and linked chain run. Has two modes. Quick mode asks only for version and test names, lists its assumptions, asks ONE confirmation, creates everything end to end, narrates as it goes, copies the chain link, rechecks the results and publishes a private report page; its checks are one basic "outputs have at least 1 file" check, checks suggested from the real files, or checks translated from the user's requirements, and anything beyond the basic check is run on real pairs and controls before it is saved. Step-by-step mode asks for approval at each stage and covers hand-chosen dataset metadata, executions only, and copying an existing block. Writes only after confirmation.
+description: Use when the user has results from runs that happened outside Miqa and wants them in Miqa, e.g. "I have outputs for these samples in a bucket", "bring these offline runs into Miqa", "set up executions for these samples", "start from these output folders and make a test", "quick offline test", "just make a test from these output folders", "compare these two versions of the same samples", "offline runs from this spreadsheet/csv/json/yaml" (via a connected Miqa MCP server). Takes samples with where each sample's outputs live, for one version or for a baseline and a test version, as a paste, a csv/excel/json/yaml file, parent folders to discover samples in, or an existing dataset group. Creates an offline version (or two) and one execution per sample, and can go on to create missing datasets, a dataset group, and a test block, chain and linked chain run. Has two modes. Quick mode asks only for version and test names, lists its assumptions, asks ONE confirmation, creates everything end to end, narrates as it goes, copies the chain link, rechecks the results and leaves them on a private page (the live progress page, or a report page when there is none); its checks are one basic "outputs have at least 1 file" check, checks suggested from the real files, or checks translated from the user's requirements, and anything beyond the basic check is run on real pairs and controls before it is saved. Step-by-step mode asks for approval at each stage and covers hand-chosen dataset metadata, executions only, and copying an existing block. Writes only after confirmation.
 metadata:
   summary: From samples and output locations to executions, a group and a chain run with checks, in a quick one-confirmation mode or step by step.
-  version: 0.5.2
+  version: 0.6.0
 ---
 
 # Offline Runs to Test
@@ -177,7 +177,8 @@ The plan lists:
   - which org requests run in, if it could not be selected;
 - what will NOT happen: no existing dataset, group, block, chain or version is changed.
 
-A "yes" covers every write in the plan, plus the live page if chosen, the clipboard copy and the private report page. Anything else needs a new ask.
+A "yes" covers every write in the plan, plus the clipboard copy and one private page: the live page if chosen, otherwise
+the report page. Anything else needs a new ask.
 
 ## Q2. Create (in this order, stop on the first failure and report it)
 
@@ -205,11 +206,14 @@ until they say to go.
    the `check_type` shared by every check inside that group** (comparative checks live in `paired_file_collection`,
    `paired_tabular_mdo_eval`, `file_collection_compare` and so on, never in a group with a made-up name such as `paired`
    or `metrics`); the schema validator does not catch this. Then read `references/proving-checks.md` and prove the
-   checks before step 6, because a test block needs its checks when it is created. On the live page, show this as a group of
+   checks before step 6, because a test block needs its checks when it is created. On the live page, show this as a
+   group of
    sub-steps (see `references/live-page.md`) rather than one long step. The expression notes there only add what
    can differ between deployments; they do not replace the translator. With one version, use the same execution as
    baseline and test (see "One version or two"). **Set `failtype` to `warn` on every check you keep**, as the plan says. This
    overrides the translator's own default of failing suggested checks; a user who wants `fail` can switch it afterwards.
+   **Skip the translator's Publish gate:** save no Output Explorer link. It is a write the plan did not list, and the
+   test block holds the checks.
 6. Test block through a chain: `create_through: "chain"`, `datasource_group_id` = the group, `test_name` = the chosen
    name. One version: `execution_id` = the first execution. Two versions: `baseline_execution_id` and
    `test_execution_id` of the first overlapping sample. Miqa creates one chain run per version; the comparison is the run
@@ -221,7 +225,8 @@ To change the block after it is created, or to apply an updated block to an exis
 `references/changing-the-block.md` first.
 
 Basic assertions (fail type `warn`):
-`{"file_collection": {"report": true, "checks": [{"name": "Outputs should have at least 1 file", "check_type": "file_collection", "stat": "data.total_count > 0", "detail_display_stat": "data.total_count", "failtype": "warn"}]}}`
+`{"file_collection": {"report": true, "checks": [{"name": "Outputs should have at least 1 file", "check_type":
+"file_collection", "stat": "data.total_count > 0", "detail_display_stat": "data.total_count", "failtype": "warn"}]}}`
 
 ## Q3. Say it is done, right away
 
@@ -229,7 +234,7 @@ Before any results check:
 - Copy the new **test chain** link (`.../test_chain/<id>`) to the clipboard with `pbcopy` (macOS). If that fails, just
   print it.
 - Print a short "done" message: what was created and every link the server returned (versions, group, block, chain, chain
-  runs). Say that the results check and the report page are next. Do not wait for the user.
+  runs). Say that the results check is next, and the report page if there is no live page. Do not wait for the user.
 
 ## Q4. Read the results (automatic)
 
@@ -249,21 +254,26 @@ Before any results check:
 - If the report is not ready or the tool is off, continue with the result marked pending and give the chain run link so
   the user can open it later. Do not loop longer.
 
-## Q5. Publish the report page (private, automatic)
+## Q5. Finish the page (private, automatic)
 
-Build the page from `report-template.html` in this skill's folder: copy it to the scratchpad, replace the `{{...}}`
+**With a live page, publish no report page.** Finish the live page as in "Finish it" in `references/live-page.md` and
+give
+its link. Publish a report page only when there is no live page, or the live page could not be written.
+
+To publish one, build the page from `report-template.html` in this skill's folder: copy it to the scratchpad, replace the `{{...}}`
 placeholders (the comment at the top shows the markup for repeated items, including one row per check in the single
 "Checks" card), delete any section that does not apply and every HTML comment, then publish with a `report` icon. With one version, drop the test column and name the other for
 that version. Publish even when the result is pending. Use the plain words the
 server returned; no invented success. The report and the live page share one design and the same order of sections: do
 not restyle either, and make a change to one in both.
 
-Finish with a short terminal message: the result as reported (or pending), the report link, and the next step.
+Either way, finish with a short terminal message: the result as reported (or pending), the page link, and the next step.
 
 ## Q6. Next step
 
 End with two or three follow-ups, one line each, and ask which (if any) they want. Take them only from what this run
-found: the flagged samples, the checks left out, and the report's "Not verified" list. Do not offer a generic menu. Create
+found: the flagged samples, the checks left out, and the page's "Not verified" list. Put the same follow-ups on the page
+(`next` on the live page, "Possible next steps" on the report page). Do not offer a generic menu. Create
 nothing until the user confirms, and never start one unprompted. Pick from these as they apply:
 
 - **Only the basic check was used:** say the test exists and can be opened now, and offer to build checks around their

@@ -1,7 +1,8 @@
 # Live progress page
 
-A private page that fills in while quick mode works, so the user can watch and open objects as they appear. Only when
-the user chose it in the confirmation. If publishing it or writing its data fails, say so in one line and carry on: the
+A private page that fills in while quick mode works, so the user can watch and open objects as they appear. When the
+run ends it is the run report: no separate report page is published. Only when the user chose it in the confirmation. If
+publishing it or writing its data fails, say so in one line and carry on: the
 page never stops or delays the test.
 
 ## Start it
@@ -36,7 +37,7 @@ One document. Create it with a set, then merge changes into it, passing the vers
 {"title": "<test name>", "breadcrumb": "<pipeline name> / New test",
  "started_at": "<ISO 8601 UTC, read from the clock>", "finished_at": "<same, at the end>",
  "status": "running|passed|warning|failed|stopped", "summary": "",
- "now": "what is being waited on right now, while status is running",
+ "now": "only before the run starts, such as waiting for the go",
  "columns": ["<baseline version>", "<test version>", "Check"], "samples": ["<sample>"],
  "locations": {"<sample>": {"0": "s3://bucket/folder", "1": "s3://bucket/folder"}},
  "steps": {"0": {"name": "Create versions", "state": "waiting|running|done|failed", "detail": "",
@@ -53,7 +54,8 @@ One document. Create it with a set, then merge changes into it, passing the vers
                                     "baseline": {"name": "S01", "files": 6, "tone": "warning"},
                                     "test": {"name": "S01", "files": 6, "tone": "warning"},
                                     "status": "Used|Skipped", "tone": "warning", "note": ""}}}},
- "checks": {"0": {"name": "", "description": "", "state": "waiting|running|done|warning|failed", "text": ""}},
+ "checks": {"0": {"name": "", "description": "", "state": "waiting|running|done|warning|failed", "text": "", "note": ""}},
+ "next": {"0": ""}, "unverified": {"0": ""},
  "log": {"1": "Created version ..."}}
 ```
 
@@ -93,15 +95,17 @@ One document. Create it with a set, then merge changes into it, passing the vers
     results are read, replace `text` with the run's own totals, such as "Flagged on 3 of 4".
   - **Keep `text` short.** It is a badge beside the check's name, so a long one squeezes the name into a narrow column
     and runs off the card. Use a count ("Flagged on 2 of 5", "Passed on 5 of 5") and put which samples and what differed
-    in `log` lines instead.
+    in `log` lines instead, and at the end in `note`.
 - **Files column.** When the folder listing gave file counts, add a `Files` column before `Check` and fill it before any
   execution is created, e.g. `6 → 5` (baseline → test) or just `6` with one version. Give a cell whose counts differ
   `tone: "warning"`. Counts only; do not add sizes or names. Cell keys follow the column order, so `Check` moves to the
-  next index. The report page carries the same column. With two versions and a Files column the columns are baseline,
+  next index. The report page, when one is published, carries the same column. With two versions and a Files column the
+  columns are baseline,
   test, Files, Check, so one sample's cells are:
   `"S03": {"0": {"state": "done", "text": "Created"}, "1": {"state": "done", "text": "Created"},
   "2": {"state": "done", "text": "6 → 5", "tone": "warning"}, "3": {"state": "warning", "text": "2 flagged"}}`.
-- `steps`, `log` and each sample's cells are maps keyed by number as text, so a merge touches only what changed.
+- `steps`, `log`, `next`, `unverified` and each sample's cells are maps keyed by number as text, so a merge touches only
+  what changed.
 - Cell keys are column indexes. `tone` (`warning`, `failed`) on a cell overrides its colour.
 - `steps` leave out anything the plan does not do. Usual names: `Create datasets`, `Create versions`,
   `Create executions`, `Create dataset group`, `Create test block and chain`, `Run checks`.
@@ -131,7 +135,12 @@ state and "n of m done", with the steps indented below it. Use it for the checks
 and each one is marked done as it finishes, so the slowest stage shows movement instead of one spinner. Steps with no
 `group` stay at the top level.
 
-Write for the person watching, not for the agent. A step `detail`, the `now` line and the `summary` say what
+**Put every progress line on the page.** Add each line you tell the user while working (see "Stay live" in `SKILL.md`) to
+`log`, in the same words, and what was found too ("S03 v2 has no BAM index"). While the run is going, the page also
+shows the newest `log` entry in the blue line at the top, so write an entry when it happens, not in a batch afterwards.
+Send it in the same write as the step or cell change where there is one.
+
+Write for the person watching, not for the agent. A step `detail`, a `log` entry and the `summary` say what
 happened or what is being waited on, in plain words ("All 4 checks ran on all 4 samples"). Leave out tool names, how many
 times something was read or retried, and timings of individual calls. Say "deliberate always-failing checks" rather than
 "sentinels".
@@ -141,16 +150,15 @@ Make slow steps feel alive:
   clock. The page shows a running clock per step and the total.
 - Put `progress` on any step that has a count (executions created, checks proven) and update it every few items. The
   bar moves inside the step.
-- Keep `now` to one short line about what is being waited on ("Waiting for the comparison run to evaluate 4 checks"),
-  and clear it when the run ends.
+- Keep each `log` entry short enough to read as the blue line ("Waiting for the comparison run to evaluate 4 checks").
 - A running cell shows a spinner. The page says "still working" itself when nothing has changed for 20 seconds, so do
-  not write just to say you are waiting.
+  not repeat a line just to say you are still waiting.
 
 ## What was found
 
 Once the executions are created, read the outputs of one execution per version (`inspect_execution_outputs`) and add
 one `log` line saying what was found: the file types, the table columns, and any difference between the versions. The
-folder listing gives only counts, so this cannot go in the plan. Report it in the same words on the report page.
+folder listing gives only counts, so this cannot go in the plan.
 
 ## Finish it
 
@@ -158,5 +166,13 @@ Set each sample's `Check` cell from what the server reported, then `status`, `su
 reports a result only for the run as a whole, say that in `summary`. If results are still pending, leave `status` as
 `running` and say so in `summary`. If you stop early, mark the current step `failed` and set `status` to `stopped` with
 the server's message.
+
+The finished page is the report, so also write:
+- each check's `note`: what was found, naming the samples and values ("S03: no .bam.bai");
+- `unverified`: what the run did not check, and that nothing existing was changed;
+- `next`: the follow-ups offered at the end (see Q6 in `SKILL.md`), one sentence each;
+- a link to the results among the last step's `links`.
+
+The assumptions are already on the Plan tab. If these writes fail, publish the report page instead (Q5 in `SKILL.md`).
 
 Report only what the server reported. Never put file contents or dataset metadata on the page.
