@@ -243,10 +243,13 @@ user confirms, and save the check with it only after they say yes.
 - Until the user confirms, gate on the strictest condition that needs no threshold, such as an exact
   match, or leave the check out. Say which in the coverage report under Assumptions, and name the
   stat as a threshold candidate.
-- A comparison summary with no threshold given does not necessarily gate on any difference. On one
-  deployment, `compare_all_fields(...).summary().is_match_within_threshold` passed a pair whose
-  contamination had changed 68-fold. For an exact match use `.summary().is_perfect_match`, and prove
-  that the check fails on a pair you know differs.
+- `compare_all_fields` gives a numeric field no limit unless it has a threshold, so
+  `.summary().is_match_within_threshold` is true whatever changed. On one deployment it passed a pair
+  whose contamination had changed 68-fold. State the threshold: `default_threshold=0` for an exact
+  match, or a value for a tolerance. Prove that the check fails on a pair you know differs.
+- There is no `threshold=` parameter on `compare_all_fields`; passing one stops the check from
+  evaluating. Prefer `compare_all_fields` over `match(...).compare_fields(...)` even for a few
+  columns: list them with `fields=[...]` and set `default_threshold` or `threshold_overrides`.
 
 ## Coverage report
 
