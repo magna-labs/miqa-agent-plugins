@@ -73,8 +73,8 @@ decide. If no question applies at all, go straight to Step 4.
 
 ## Step 4 — Convert one check, evaluate, then the rest
 
-**Large files run in the background.** Before an ad hoc run over VCF files, or tabular files
-over about 10 MB, check whether `api_start_adhoc_assertions_run` is offered. If it is, use it
+**Large files run in the background.** Before an ad hoc run over VCF or tabular files over
+about 10 MB (smaller ones are fine to run directly), check whether `api_start_adhoc_assertions_run` is offered. If it is, use it
 in place of `api_run_adhoc_assertions` (same arguments), then call `api_get_adhoc_assertions_run`
 every 15 seconds or more until the status is `finished` or `failed`. Check file sizes first if
 you do not know them: do not try the synchronous tool and fall back after a timeout, because
