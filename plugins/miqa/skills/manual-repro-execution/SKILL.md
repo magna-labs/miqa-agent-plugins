@@ -107,6 +107,14 @@ pipeline, dataset, or Test Block from a name pattern alone.
    file is a *known-bad* repro, so the check must come back `fail` (or
    `warn`, matching the drafted `failtype`) — a `pass` on a known-bad file
    means the assertion is wrong, not that the bug failed to reproduce.
+   **Large files run in the background.** Before an ad hoc run over VCF or tabular files over
+   about 10 MB (smaller ones are fine to run directly), check whether `api_start_adhoc_assertions_run` is offered. If it is, use it
+   in place of `api_run_adhoc_assertions` (same arguments), then call `api_get_adhoc_assertions_run`
+   every 15 seconds or more until the status is `finished` or `failed`. Check file sizes first if
+   you do not know them: do not try the synchronous tool and fall back after a timeout, because
+   that first call can take the Miqa web server down. If the background tool is not offered, say
+   the files are too large to check ad hoc and suggest a Test Block.
+
    Call `api_run_adhoc_assertions(assertions, exec_ids_test=[execution_id],
    force_recheck=true)` and read `outcome`/`status` straight out of its
    JSON — it's synchronous and persists nothing, so there's no reason to

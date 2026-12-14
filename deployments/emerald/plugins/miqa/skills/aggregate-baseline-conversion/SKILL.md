@@ -73,6 +73,14 @@ decide. If no question applies at all, go straight to Step 4.
 
 ## Step 4 — Convert one check, evaluate, then the rest
 
+**Large files run in the background.** Before an ad hoc run over VCF or tabular files over
+about 10 MB (smaller ones are fine to run directly), check whether `api_start_adhoc_assertions_run` is offered. If it is, use it
+in place of `api_run_adhoc_assertions` (same arguments), then call `api_get_adhoc_assertions_run`
+every 15 seconds or more until the status is `finished` or `failed`. Check file sizes first if
+you do not know them: do not try the synchronous tool and fall back after a timeout, because
+that first call can take the Miqa web server down. If the background tool is not offered, say
+the files are too large to check ad hoc and suggest a Test Block.
+
 1. Pick one representative check. Translate it and evaluate it with `api_run_adhoc_assertions` against the baseline and
    test executions. Nothing is saved. Show the result and wait if it looks wrong.
 2. Translate the rest. Validate with the `assertion-translator` validator. If it reports reference failures for
